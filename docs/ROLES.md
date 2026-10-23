@@ -10,26 +10,26 @@
 
 | Role | Student |
 |------|---------|
-| Coordinator | [Full name] |
-| Product Owner | [Full name] |
+| Coordinator | [Nick Newcomer] |
+| Product Owner | [Jiho Han] |
 
 ## Milestone 2 (M2)
 
 | Role | Student |
 |------|---------|
-| Coordinator | [Full name] |
-| Product Owner | [Full name] |
+| Coordinator | [Shreyansh Jain] |
+| Product Owner | [Peter Sandomire] |
 
 ## Milestone 3 (M3)
 
 | Role | Student |
 |------|---------|
-| Coordinator | [Full name] |
-| Product Owner | [Full name] |
+| Coordinator | [Jiho Han] |
+| Product Owner | [Nick Newcomer] |
 
 ## Milestone 4 (M4)
 
 | Role | Student |
 |------|---------|
-| Coordinator | [Full name] |
-| Product Owner | [Full name] |
+| Coordinator | [Peter Sandomire] |
+| Product Owner | [Shreyansh Jain] |
