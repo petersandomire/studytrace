@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Study Trace</string>
+    <string name="email_hint">Enter Email</string>
+    <string name="password_hint">Enter Password</string>
+    <string name="signup_button">Sign Up</string>
+    <string name="display_name">User</string>
 </resources>
