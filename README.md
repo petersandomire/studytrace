@@ -1,6 +1,6 @@
 <img src="./docs/assets/icon/icon.png" alt="[App Name] icon" width="96">
 
-# [StudyTrace]
+# StudyTrace
 
 **One or two sentences: what the app does and for whom.]
 [An app that organizes and tracks students' tasks, and tracks sessions based on the time and work completed.]
@@ -13,10 +13,10 @@
 
 | Name | Wisc Email |
 |------|------------|
-| [Nick Newcomer] | [njnewcomer]@wisc.edu |
-| [Full name] | [netid]@wisc.edu |
-| [Full name] | [netid]@wisc.edu |
-| [Full name] | [netid]@wisc.edu |
+| Nick Newcomer | njnewcomer@wisc.edu |
+| Peter Sandomire | sandomire@wisc.edu |
+| Jiho Han | sjain246@wisc.edu |
+| Shreyansh Jain | jhan292@wisc.edu |
 
 **Milestone roles:** [docs/ROLES.md](./docs/ROLES.md)
 
