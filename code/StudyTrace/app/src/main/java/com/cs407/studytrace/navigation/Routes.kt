@@ -1,0 +1,26 @@
+package com.cs407.studytrace.navigation
+
+import kotlinx.serialization.Serializable
+
+// ---------------------------------------------------------------------------
+// Every screen (and every nested graph) gets one @Serializable route type.
+// Objects = screens with no arguments. Data classes = screens that need input.
+// ---------------------------------------------------------------------------
+
+// Nested graphs
+@Serializable data object AuthGraph   // sign-in / sign-up, shown before Home
+@Serializable data object MainGraph   // everything after you're signed in
+
+// Auth flow
+@Serializable data object SignInRoute
+@Serializable data object SignUpRoute
+
+// Bottom-nav tabs
+@Serializable data object HomeRoute
+@Serializable data object CoursesRoute
+@Serializable data object CalendarRoute
+@Serializable data object ProfileRoute
+
+// Screens pushed on top of the tabs (bottom bar hidden)
+@Serializable data class CourseDetailRoute(val courseId: String)
+@Serializable data class SessionRoute(val courseId: String? = null)
