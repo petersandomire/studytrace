@@ -1,32 +1,227 @@
 package com.cs407.studytrace.ui.screens.auth
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.cs407.studytrace.ui.components.PlaceholderScaffold
-import com.cs407.studytrace.ui.components.PlaceholderSection
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cs407.studytrace.Helpers.AuthError
+import com.cs407.studytrace.R
+import com.cs407.studytrace.data.AuthViewModel
 
-/**
- * Placeholder sign-in. "Sign in" skips straight to Home for now; the
- * Firebase Auth work replaces the section below with real fields.
- */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignInScreen(
     onSignIn: () -> Unit,
     onCreateAccount: () -> Unit,
+    viewModel: AuthViewModel = viewModel(),
 ) {
-    PlaceholderScaffold(title = "Sign in") {
-        Text("Welcome back to StudyTrace", style = MaterialTheme.typography.headlineSmall)
-        PlaceholderSection("Email + password fields")
-        Button(onClick = onSignIn, modifier = Modifier.fillMaxWidth()) {
-            Text("Sign in")
-        }
-        TextButton(onClick = onCreateAccount, modifier = Modifier.fillMaxWidth()) {
-            Text("Don't have an account? Sign up")
+
+    val state = viewModel.uiState
+    var showPassword by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(state.signInUser) {
+        if (state.signInUser != null) onSignIn()
+    }
+
+    val fieldColors = TextFieldDefaults.colors(
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        disabledIndicatorColor = Color.Transparent,
+    )
+
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LogoPlaceholder(size = 24.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.signin_title), fontFamily = FontFamily.Serif)
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+
+            LogoPlaceholder(size = 64.dp)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    stringResource(R.string.signin_eyebrow),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    stringResource(R.string.signin_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontFamily = FontFamily.Serif,
+                )
+                Text(
+                    stringResource(R.string.signin_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FieldLabel(stringResource(R.string.email_label))
+                    TextField(
+                        value = state.email,
+                        onValueChange = viewModel::onEmailChange,
+                        placeholder = { Text(stringResource(R.string.email_placeholder)) },
+                        leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
+                        singleLine = true,
+                        enabled = !state.isLoading,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = fieldColors,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    FieldLabel(stringResource(R.string.password_label))
+                    TextField(
+                        value = state.password,
+                        onValueChange = viewModel::onPasswordChange,
+                        leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+                        trailingIcon = {
+                            IconButton(onClick = { showPassword = !showPassword }) {
+                                Icon(
+                                    if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    contentDescription = if (showPassword) "Hide password" else "Show password",
+                                )
+                            }
+                        },
+                        singleLine = true,
+                        enabled = !state.isLoading,
+                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { viewModel.onSignInSubmit() }),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = fieldColors,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    state.error?.let { error ->
+                        Text(
+                            text = error.signInMessage(),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+
+                    Button(
+                        onClick = { viewModel.onSignInSubmit() },
+                        enabled = !state.isLoading,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                            .height(48.dp),
+                    ) {
+                        if (state.isLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        } else {
+                            Text(stringResource(R.string.signin_button))
+                            Spacer(Modifier.width(8.dp))
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            // "Don't have an account? Sign up"
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.no_account), style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = onCreateAccount, enabled = !state.isLoading) {
+                    Text(stringResource(R.string.sign_up), fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
+}
+
+private fun AuthError.signInMessage(): String = when (this) {
+    AuthError.WrongCredentials -> "Incorrect email or password"
+    AuthError.InvalidEmail -> "Please enter a valid email"
+    AuthError.TooManyAttempts -> "Too many attempts. Wait a minute and try again."
+    else -> "Couldn't log in. Try again."
 }
