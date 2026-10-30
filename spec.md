@@ -53,8 +53,8 @@ Write success before code. Each criterion describes **observable behavior** that
 
 | ID | Requirement | How It Is Checked |
 |----|-------------|-------------------|
-| QR-01 | [e.g., All must-have features work with airplane mode on.] | [e.g., Repeat must-have AC checks offline.] |
-| QR-02 | [e.g., Every interactive element is announced by TalkBack.] | [e.g., Walk through each screen with TalkBack enabled.] |
+| QR-01 | Timer should persist even when the app is closed. | Close the app while timer is running, then check time when reopening. |
+| QR-02 | Notification blocker should work while user is in a session. | When session is running, make sure no other notifications from other apps display. |
 
 ## 5. Open Questions
 
