@@ -14,6 +14,7 @@ data class Course(
     val userId: String =  "",
     val courseName: String = "",
     val color: Int = 0,
+    // Question: Do I even need this?
     val ownerId: String = "",
     val createdAt: String = ""
 )
@@ -36,7 +37,7 @@ data class Folder(
     val createdAt: String = ""
 )
 
-class DocumentV1 {
+class StudyTraceData {
     // Get the Firestore database
     val studyDatabase = FirebaseFirestore.getInstance()
 
@@ -47,10 +48,13 @@ class DocumentV1 {
             throw IllegalArgumentException("The Course passed to createCourse() was null!")
         }
 
+        // CITE: Gemini told me to comment this check out, because the CourseViewModel will
+        // create a new Course with an empty courseId
+
         // If the course id is null, throw an IllegalArgumentException
-        if (course.courseId.isBlank()) {
+        /* if (course.courseId.isBlank()) {
             throw IllegalArgumentException("The Course id cannot be null!")
-        }
+        } */
 
         // If the user id is null, throw an IllegalArgumentException
         if (course.userId.isBlank()) {
@@ -152,10 +156,14 @@ class DocumentV1 {
             throw IllegalArgumentException("The Course passed to createCourse() was null!")
         }
 
+        // CITE: Gemini suggested commenting this out because the SessionViewModel creates
+        // a new Session with an empty sessionId
+
         // If the session id is null, throw an IllegalArgumentException
-        if (session.sessionId.isBlank()) {
+        /* if (session.sessionId.isBlank()) {
             throw IllegalArgumentException("The Course id cannot be null!")
-        }
+        } */
+
 
         if (session.courseId.isBlank()) {
             throw IllegalArgumentException("The Session id cannot be null!")
