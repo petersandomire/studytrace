@@ -27,19 +27,19 @@ Keep this list short. Each team member should have no more than [one or two] act
 | T-06 | Room-database         | RD-01      | Jiho      | feature/RoomStorage         |
 | T-07 | Notification(session) | NT-01      | Peter     | feature/SessionNotification |
 | T-08 | session-screen UI     | UI-01      | Shreyansh | feature/SessionScreens      |
+| T-09 | TimerImplementation    | TM-01      | Shreyansh | feature/Timer               |
 
 ## Next
 
 | ID   | Task                 | Implements | Owner      |
 |------|----------------------|------------|------------|
-| T-09 | Camera Api           | CAM-01     | unassigned |
 | T-10 | Photo-Storage        | PH-01      | unassigned |
 | T-11 | CalenderUI           | CAL-01     | unassigned |
 | T-12 | CalenderBackend      | CAL-02     | unassigned |
 | T-13 | CourseSetup- UI      | CS-01      | unassigned |
 | T-14 | CourseSetup- Backend | CS-02      | unassigned |
 | T-15 | CalenderNotification | NT-02      | unassigned |
-| T-16 | TimerImplementation  | TM-01      | unassigned |
+| T-16 | Camera Api        | CAM-01      | unassigned |
 
 
 ## Blocked
