@@ -18,9 +18,9 @@
 
 ## Team Communication
 
-- **Channel:** [Where the team coordinates day to day, e.g., a Microsoft Teams channel, Slack, or Discord]
-- **Meetings:** [Regular day, time, and location]
-- **Response time:** [e.g., Reply to teammates within 24 hours on weekdays]
+- **Channel:** Main communication happends on text on a group text, also try to meet in person and zoom call, if something is urgent
+- **Meetings:**: At least once a week in person, and zoom meetings when approving and testing merge requests
+- **Response time:** Within 4 hours on weekdays and 12 hours on weekends
 
 ## Git Workflow
 
@@ -39,10 +39,9 @@ Write short, imperative messages that describe the change: `Add task detail scre
 ## Code Style
 
 - Follow the official style guide for your language: [e.g., [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html) or [Effective Dart](https://dart.dev/effective-dart/style)].
-- [Naming rules, e.g., `PascalCase` for classes and UI components; `camelCase` for functions and variables.]
+- Pascal for classes and functions, camel for variables.
 - Keep business logic out of UI code; place it in state holders (e.g., ViewModels) or repositories.
 - Keep user-facing text in resource files [e.g., `strings.xml`], not hard-coded in UI code.
-- [Add any team-specific conventions.]
 
 ## Working with AI Assistants
 
