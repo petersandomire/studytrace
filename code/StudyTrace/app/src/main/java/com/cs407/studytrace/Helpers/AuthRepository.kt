@@ -4,6 +4,7 @@ import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.UserProfileChangeRequest
@@ -19,7 +20,9 @@ enum class AuthError {
     WeakPassword,
     TooManyAttempts,
     Unknown,
-    PasswordMismatch
+    PasswordMismatch,
+    InvalidEmail,
+    InvalidPassword
 }
 
 class authRepository( private val auth: FirebaseAuth = FirebaseAuth.getInstance()) {
@@ -27,6 +30,7 @@ class authRepository( private val auth: FirebaseAuth = FirebaseAuth.getInstance(
     suspend fun signUp(
         email: String,
         password: String,
+        name: String? = null,
         onResult: (Result<AuthenticatedUser>) -> Unit
     ) {
         val trimmedEmail = email.trim()
@@ -35,8 +39,8 @@ class authRepository( private val auth: FirebaseAuth = FirebaseAuth.getInstance(
                 if (task.isSuccessful) {
                     val authUser = auth.currentUser
                     if (authUser != null) {
-                        val defaultName = trimmedEmail.split("@")[0]
-                        changeName(defaultName) { nameResult ->
+                        val displayName = name?.trim()?.takeIf { it.isNotEmpty() } ?: trimmedEmail.split("@")[0]
+                        changeName(displayName) { nameResult ->
                             val name = when (nameResult) {
                                 is ChangeNameRes.Success -> nameResult.user.displayName
                                 else -> null
@@ -120,6 +124,7 @@ class authRepository( private val auth: FirebaseAuth = FirebaseAuth.getInstance(
         is FirebaseAuthWeakPasswordException -> AuthError.WeakPassword
         is FirebaseAuthInvalidCredentialsException -> AuthError.WrongCredentials
         is FirebaseTooManyRequestsException -> AuthError.TooManyAttempts
+        is FirebaseAuthInvalidUserException -> AuthError.WrongCredentials
         else -> AuthError.Unknown
     }
 
