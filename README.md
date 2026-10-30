@@ -1,13 +1,10 @@
-<img src="./docs/assets/icon/icon.png" alt="[App Name] icon" width="96">
+<img src="./docs/assets/icon/icon.svg" alt="[App Name] icon" width="96">
 
 # StudyTrace
 
-**One or two sentences: what the app does and for whom.]
-[An app that organizes and tracks students' tasks, and tracks sessions based on the time and work completed.]
+An app that organizes and tracks students' tasks, and tracks sessions based on the time and work completed.
 
 **Start here:** [INDEX](./INDEX.md)
-
-> **For teams:** This README explains what the project is and how to run and check it. Requirements, design, and tasks live in their own files, listed in [INDEX.md](./INDEX.md). Populate all project files as your development progresses, and keep them up to date at every milestone (M1, M2, M3, and M4). Delete this note before your M1 submission.
 
 ## Team
 
@@ -34,14 +31,14 @@ code/     App source code
 
 | Item | Detail |
 |------|--------|
-| Development tools | [e.g., Android Studio 2025.x; or VS Code with the Flutter extension] |
-| Language and SDK | [e.g., Kotlin with Android SDK; or Dart with Flutter 3.x] |
-| Target platform | [e.g., Android 8.0 (API 26) or higher, emulator or physical device] |
+| Development tools | Android Studio |
+| Language and SDK | Kotlin with Android SDK |
+| Target platform | Android 8.0 (API 26) |
 
-1. Clone this repository, using the **Clone** button on its GitLab page to copy the URL: `git clone [repository URL]`
+1. Clone this repository, using the **Clone** button on its GitLab page to copy the URL: `git clone https://git.doit.wisc.edu/cdis/cs/courses/cs407/fa2026/teams/T_60/T_60-project`
 2. Open the `code/` folder (not the repository root) in your development tool.
-3. [Any required configuration, e.g., add an API key to a local, untracked configuration file. **Never commit API keys.**]
-4. [How to run the app, e.g., select a device and click **Run**; or `flutter run`.]
+3. Firebase is already preconfigured in this repository. No additional configuration required.
+4. Select device supporting Android 8.0 or higher, then click run. 
 
 ## Checks
 
@@ -49,9 +46,9 @@ Run these commands from the `code/` folder. List only the commands your team has
 
 | Check | Command |
 |-------|---------|
-| Build | [e.g., `./gradlew assembleDebug` or `flutter build apk`] |
-| Unit tests | [e.g., `./gradlew test` or `flutter test`] |
-| UI tests | [e.g., `./gradlew connectedAndroidTest` or `flutter test integration_test`] |
-| [Other, e.g., lint] | [command] |
+| Build | ./gradlew assembleDebug |
+| Unit tests | ./gradlew test |
+| UI tests | ./gradlew connectedAndroidTest |
+| Lint | ./gradlew lint |
 
 To confirm the app meets its requirements, check the acceptance criteria in [spec.md](./spec.md). Record results in [docs/TESTING.md](./docs/TESTING.md).
