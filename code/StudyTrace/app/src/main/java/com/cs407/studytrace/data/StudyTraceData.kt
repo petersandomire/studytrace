@@ -40,7 +40,7 @@ class DocumentV1 {
     // Get the Firestore database
     val studyDatabase = FirebaseFirestore.getInstance()
 
-    fun addCourse(course: Course) {
+    fun addCourse(course: Course, onComplete: (Course) -> Unit = {}) {
         // Question to ask group: Should I do null checks and throw an exception?
         // If the course is null, throw an IllegalArgumentException
         if (course == null) {
@@ -48,23 +48,35 @@ class DocumentV1 {
         }
 
         // If the course id is null, throw an IllegalArgumentException
-        if (course.courseId == null) {
+        if (course.courseId.isBlank()) {
             throw IllegalArgumentException("The Course id cannot be null!")
         }
 
         // If the user id is null, throw an IllegalArgumentException
-        if (course.userId == null) {
+        if (course.userId.isBlank()) {
             throw IllegalArgumentException("The User id cannot be null!")
         }
 
-        // Cite: I used Gemini to explain this line so that I could understand how Firebase works
-        // Adds the course to the Course table in the Firestore database
-        studyDatabase.collection("Course").add(course)
+        // For second implementation, Jiho reccommended saving a document instance so that
+        // the document id can be accessed by other methods later
+        // CITE: These corrections were suggested by Gemini. I used Gemini to explain what both
+        // of these lines are doing so that I understand how these tie into the add
+
+        // Create an empty document with a unique document ID
+        val documentReference = studyDatabase.collection("Course").document()
+        // .copy() creates copy of the course object so that the courseId matches the documentID
+        val courseCopy = course.copy(courseId =  documentReference.id)
+
+        // Now instead to avoid blocking, use an addOnSuccessListener
+        documentReference.set(courseCopy)
+            .addOnSuccessListener {
+                onComplete(courseCopy)
+            }
     }
 
     fun getCourses(userId: String, onComplete: (List<Course>) -> Unit) {
         // Check if the user id is null or empty
-        if (userId.isNullOrEmpty()) {
+        if (userId.isNullOrBlank()) {
             throw IllegalArgumentException("The userId passed to getCourses was null!")
         }
 
@@ -88,25 +100,34 @@ class DocumentV1 {
             }
     }
 
-    fun deleteCourse(course: Course) {
+    // CITE: Gemini said to do the same thing, pass onComplete as a parameter
+    fun deleteCourse(course: Course, onComplete: () -> Unit = {}) {
         // If the course is null, throw an IllegalArgumentException
         if (course == null) {
             throw IllegalArgumentException("The Course passed to createCourse() was null!")
         }
 
         // If the course id is null, throw an IllegalArgumentException
-        if (course.courseId == null) {
+        if (course.courseId.isBlank()) {
             throw IllegalArgumentException("The Course id cannot be null!")
         }
 
         // CITE: I used Gemini to figure out how to use the database to delete a course with matching courseId
-        studyDatabase.collection("Course").document(course.courseId.toString()).delete()
+        studyDatabase.collection("Course").document(course.courseId).delete()
             .addOnSuccessListener {
-                // Functionality?
+                onComplete()
             }
     }
 
+    // CITE: Gemini told me to have an onComplete parameter for .addOnSuccessListener
     fun getSessions(courseId: String, onComplete: (List<Session>) -> Unit) {
+        if (courseId == null) {
+            throw IllegalArgumentException("The courseId passed to getSessions() was null!")
+        }
+
+        if (courseId.isBlank()) {
+            throw IllegalArgumentException("The courseId passed to getSessions() was blank!")
+        }
         // Store a list of courses to be passed into the callback function
         val sessionList = mutableListOf<Session>()
 
@@ -119,44 +140,93 @@ class DocumentV1 {
                         sessionList.add(session)
                     }
                 }
-
                 onComplete(sessionList)
             }
     }
 
-
-    fun addSession(session: Session) {
+    // For the second implementation, used an addOnSuccessListener instead
+    // CITE: Gemini suggested using an onComplete lambda
+    fun addSession(session: Session, onComplete: (Session) -> Unit = {}) {
         // If the session is null, throw an IllegalArgumentException
         if (session == null) {
             throw IllegalArgumentException("The Course passed to createCourse() was null!")
         }
 
         // If the session id is null, throw an IllegalArgumentException
-        if (session.sessionId == null) {
+        if (session.sessionId.isBlank()) {
             throw IllegalArgumentException("The Course id cannot be null!")
         }
 
-        if (session.courseId == null) {
+        if (session.courseId.isBlank()) {
             throw IllegalArgumentException("The Session id cannot be null!")
         }
 
-        studyDatabase.collection("Course").add(session)
+        val documentReference = studyDatabase.collection("Session").document()
+        val sessionCopy = session.copy(sessionId =  documentReference.id)
+
+        documentReference.set(sessionCopy)
+            .addOnSuccessListener {
+                onComplete(sessionCopy)
+            }
     }
 
 
-    fun deleteSession(session: Session) {
+    // Considered Jiho's comments and added onComplete parameter to implement .addOnSuccessListener() functionality
+    // CITE: Most likely Gemini generated these suggestions, so Gemini gave these corrections
+    fun deleteSession(session: Session, onComplete: () -> Unit) {
 
-        if (session.sessionId == null) {
-            throw IllegalArgumentException("The Course passed to createCourse() was null!")
+        if (session.sessionId.isBlank()) {
+            throw IllegalArgumentException("The Course passed to createCourse() was blank!")
         }
 
-        if (session.courseId == null) {
-            throw IllegalArgumentException("The Course id cannot be null!")
-        }
-
-        studyDatabase.collection("Session").document(session.sessionId.toString()).delete()
+        studyDatabase.collection("Session").document(session.sessionId).delete()
             .addOnSuccessListener {
-                // Functionality?
+                onComplete()
+            }
+    }
+
+    fun addFolder(folder: Folder, onComplete: (Folder) -> Unit = {}) {
+        if (folder == null) {
+            throw IllegalArgumentException("The folder passed to addFolder() was null!")
+        }
+
+        if (folder.folderId.isBlank()) {
+            throw IllegalArgumentException("The folderId of the folder object passed to addFolder() was null!")
+        }
+
+        if (folder.courseId.isBlank()) {
+            throw IllegalArgumentException("The courseId of the folder object passed to addFolder() was null!")
+        }
+
+        val documentReference = studyDatabase.collection("Folder").document()
+        val folderCopy = folder.copy(folderId = documentReference.id)
+
+        documentReference.set(folderCopy)
+            .addOnSuccessListener {
+                onComplete(folderCopy)
+            }
+    }
+
+    fun getFolders(courseId: String, onComplete: (List<Folder>) -> Unit) {
+        if (courseId == null) {
+            throw IllegalArgumentException("The courseId passed to getFolders() was null!")
+        }
+
+        if (courseId.isBlank()) {
+            throw IllegalArgumentException("The courseId passed to getFolders() was blank!")
+        }
+
+        val folderList = mutableListOf<Folder>()
+
+        studyDatabase.collection("Folder").whereEqualTo("courseId", courseId).get()
+            .addOnSuccessListener { task ->
+                for (document in task.documents) {
+                    val folder = document.toObject(Folder::class.java)
+                    if (folder != null) {
+                        folderList.add(folder)
+                    }
+                }
+                onComplete(folderList)
             }
     }
 }
