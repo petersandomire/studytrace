@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "990140673580",
-    "project_id": "studytrace-9cb7e",
-    "storage_bucket": "studytrace-9cb7e.firebasestorage.app"
+    "project_number": "197597208184",
+    "project_id": "studytrace-51d1a",
+    "storage_bucket": "studytrace-51d1a.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:990140673580:android:b56c9546bfc9c8b91d6b89",
+        "mobilesdk_app_id": "1:197597208184:android:ba47e1c7e3bf822b58d78d",
         "android_client_info": {
           "package_name": "com.cs407.studytrace"
         }
       },
       "oauth_client": [
         {
-          "client_id": "990140673580-talp6r45pksrurr3rgrs5868brvqojlq.apps.googleusercontent.com",
+          "client_id": "197597208184-mt4ki6476ibvd56dfn0ueq6durvsrq9f.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.cs407.studytrace",
-            "certificate_hash": "65aea6781ab10d6a2e65179454e7141d812b1977"
+            "certificate_hash": "935d6b47b4e537e2a9fc4a0bd17f906a5ef0e2ec"
           }
         },
         {
-          "client_id": "990140673580-lgkte1h50n3iakuc1ukcq6125q7qk9f2.apps.googleusercontent.com",
+          "client_id": "197597208184-qtu89osr9coho8bgoj9n7nca7cbhrrv4.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyASMc47NqItLN_Mp2y7H8orCSYV0SnNI0s"
+          "current_key": "AIzaSyDaeLymM7eE9-fgBjvqZj5oaiEV5BdMelE"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "990140673580-lgkte1h50n3iakuc1ukcq6125q7qk9f2.apps.googleusercontent.com",
+              "client_id": "197597208184-qtu89osr9coho8bgoj9n7nca7cbhrrv4.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
