@@ -25,8 +25,8 @@ Keep this list short. Each team member should have no more than [one or two] act
 |------|-----------------------|------------|-----------|-----------------------------|
 | T-07 | Polish UX             | UX-01      | Shreyansh | feature/Main.               |
 | T-08 | Shared Session Code.  | SE-01      | Jiho      | feature/Session             |
-| T-10 | Timer Notification    | TN-01      | Nick      | feature/Timer               |
-| T-11 | Session Workflow      | SE-01      | Peter     | feature/Session             |
+| T-09 | Timer Notification    | TN-01      | Nick      | feature/Timer               |
+| T-10 | Session Workflow      | SE-01      | Peter     | feature/Session             |
 | T-11 | Room-database         | RD-01      | Jiho      | feature/RoomStorage         |
 | T-12 | Session-database      | FB-01      | Shreyansh | feature/SessionStorage      |
 
@@ -34,13 +34,13 @@ Keep this list short. Each team member should have no more than [one or two] act
 
 | ID   | Task                 | Implements | Owner      |
 |------|----------------------|------------|------------|
-| T-10 | Photo-Storage        | PH-01      | unassigned |
-| T-11 | CalenderUI           | CAL-01     | unassigned |
-| T-12 | CalenderBackend      | CAL-02     | unassigned |
-| T-13 | CourseSetup- UI      | CS-01      | unassigned |
-| T-14 | CourseSetup- Backend | CS-02      | unassigned |
-| T-15 | CalenderNotification | NT-02      | unassigned |
-| T-16 | Camera Api        | CAM-01      | unassigned |
+| T-13 | Photo-Storage        | PH-01      | unassigned |
+| T-14 | CalenderUI           | CAL-01     | unassigned |
+| T-15 | CalenderBackend      | CAL-02     | unassigned |
+| T-16 | CourseSetup- UI      | CS-01      | unassigned |
+| T-17 | CourseSetup- Backend | CS-02      | unassigned |
+| T-18 | CalenderNotification | NT-02      | unassigned |
+| T-19 | Camera Api           | CAM-01     | unassigned |
 
 
 ## Blocked
