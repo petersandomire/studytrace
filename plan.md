@@ -23,11 +23,12 @@ Keep this list short. Each team member should have no more than [one or two] act
 
 | ID   | Task                  | Implements | Owner     | Issue / Branch              |
 |------|-----------------------|------------|-----------|-----------------------------|
-| T-05 | session-database      | FB-01      | Nick      | feature/SessionStorage      |
-| T-06 | Room-database         | RD-01      | Jiho      | feature/RoomStorage         |
-| T-07 | Notification(session) | NT-01      | Peter     | feature/SessionNotification |
-| T-08 | session-screen UI     | UI-01      | Shreyansh | feature/SessionScreens      |
-| T-09 | TimerImplementation    | TM-01      | Shreyansh | feature/Timer               |
+| T-07 | Polish UX             | UX-01      | Shreyansh | feature/Main.               |
+| T-08 | Shared Session Code.  | SE-01      | Jiho      | feature/Session             |
+| T-10 | Timer Notification    | TN-01      | Nick      | feature/Timer               |
+| T-11 | Session Workflow      | SE-01      | Peter     | feature/Session             |
+| T-11 | Room-database         | RD-01      | Jiho      | feature/RoomStorage         |
+| T-12 | Session-database      | FB-01      | Shreyansh | feature/SessionStorage      |
 
 ## Next
 
