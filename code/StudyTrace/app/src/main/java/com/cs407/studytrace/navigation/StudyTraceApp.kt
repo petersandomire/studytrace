@@ -10,7 +10,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
@@ -27,7 +30,11 @@ import com.cs407.studytrace.ui.screens.courses.CourseDetailScreen
 import com.cs407.studytrace.ui.screens.courses.CoursesScreen
 import com.cs407.studytrace.ui.screens.home.HomeScreen
 import com.cs407.studytrace.ui.screens.profile.ProfileScreen
-import com.cs407.studytrace.ui.screens.session.SessionScreen
+import com.cs407.studytrace.data.SessionViewModel
+import com.cs407.studytrace.ui.screens.session.ActiveSessionScreen
+import com.cs407.studytrace.ui.screens.session.SessionPhotoScreen
+import com.cs407.studytrace.ui.screens.session.SessionPrepScreen
+import com.cs407.studytrace.ui.screens.session.SessionReviewScreen
 
 @Composable
 fun StudyTraceApp() {
@@ -119,13 +126,75 @@ fun StudyTraceApp() {
                     CourseDetailScreen(
                         courseId = route.courseId,
                         onBack = { navController.popBackStack() },
+                        onStartSession = { courseId -> navController.navigate(SessionRoute(courseId)) },
                     )
                 }
+
+                // ---------------- Study session flow (T-10) ----------------
+                // Prep -> active timer -> photo -> review. All four share the SessionViewModel that
+                // belongs to the prep screen, so the running timer carries across the screens.
                 composable<SessionRoute> { entry ->
                     val route = entry.toRoute<SessionRoute>()
-                    SessionScreen(
+                    SessionPrepScreen(
+                        initialCourseId = route.courseId,
+                        onStart = { courseId, title, startedAtMillis ->
+                            navController.navigate(ActiveSessionRoute(courseId, title, startedAtMillis))
+                        },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable<ActiveSessionRoute> { entry ->
+                    val route = entry.toRoute<ActiveSessionRoute>()
+                    ActiveSessionScreen(
                         courseId = route.courseId,
-                        onEndSession = { navController.popBackStack() },
+                        title = route.title,
+                        onFinished = { plannedSeconds, studiedSeconds ->
+                            navController.navigate(
+                                SessionPhotoRoute(
+                                    route.courseId,
+                                    route.title,
+                                    route.startedAtMillis,
+                                    plannedSeconds,
+                                    studiedSeconds,
+                                )
+                            ) {
+                                // The timer is over, so Back from the photo step shouldn't reopen it
+                                popUpTo<ActiveSessionRoute> { inclusive = true }
+                            }
+                        },
+                        onDiscard = { navController.leaveSession() },
+                        sessionViewModel = navController.sessionFlowViewModel(entry),
+                    )
+                }
+                composable<SessionPhotoRoute> { entry ->
+                    val route = entry.toRoute<SessionPhotoRoute>()
+                    SessionPhotoScreen(
+                        onContinue = {
+                            navController.navigate(
+                                SessionReviewRoute(
+                                    route.courseId,
+                                    route.title,
+                                    route.startedAtMillis,
+                                    route.plannedSeconds,
+                                    route.studiedSeconds,
+                                )
+                            )
+                        },
+                        onDiscard = { navController.leaveSession() },
+                    )
+                }
+                composable<SessionReviewRoute> { entry ->
+                    val route = entry.toRoute<SessionReviewRoute>()
+                    SessionReviewScreen(
+                        courseId = route.courseId,
+                        title = route.title,
+                        startedAtMillis = route.startedAtMillis,
+                        plannedSeconds = route.plannedSeconds,
+                        studiedSeconds = route.studiedSeconds,
+                        onSaved = { navController.finishSession(route.courseId) },
+                        onBack = { navController.popBackStack() },
+                        onDiscard = { navController.leaveSession() },
+                        sessionViewModel = navController.sessionFlowViewModel(entry),
                     )
                 }
             }
@@ -159,5 +228,35 @@ private fun NavHostController.enterMainApp() {
 private fun NavHostController.signOut() {
     navigate(AuthGraph) {
         popUpTo<MainGraph> { inclusive = true }
+    }
+}
+
+/**
+ * The SessionViewModel shared by every screen in the session flow. It belongs to the prep
+ * screen's back stack entry, so it (and the running timer) lives until the whole flow is closed.
+ */
+@Composable
+private fun NavHostController.sessionFlowViewModel(entry: NavBackStackEntry): SessionViewModel {
+    val prepEntry = remember(entry) { getBackStackEntry<SessionRoute>() }
+    return viewModel(viewModelStoreOwner = prepEntry)
+}
+
+/** Close the whole session flow (prep screen included) without saving. */
+private fun NavHostController.leaveSession() {
+    popBackStack<SessionRoute>(inclusive = true)
+}
+
+/**
+ * After a session is saved: close the session flow, then show the course it was saved under.
+ * If the flow was started from that course's detail screen, this just returns to it.
+ */
+private fun NavHostController.finishSession(courseId: String) {
+    popBackStack<SessionRoute>(inclusive = true)
+    val current = currentBackStackEntry
+    val alreadyOnCourse = current != null &&
+        current.destination.hasRoute(CourseDetailRoute::class) &&
+        current.toRoute<CourseDetailRoute>().courseId == courseId
+    if (!alreadyOnCourse) {
+        navigate(CourseDetailRoute(courseId))
     }
 }

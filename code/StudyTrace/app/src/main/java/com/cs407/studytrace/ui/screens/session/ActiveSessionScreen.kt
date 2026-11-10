@@ -1,0 +1,202 @@
+package com.cs407.studytrace.ui.screens.session
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cs407.studytrace.R
+import com.cs407.studytrace.data.SessionViewModel
+import com.cs407.studytrace.ui.placeholderCourseById
+
+/**
+ * Second step: the running countdown. Pause/Resume and End session drive SessionViewModel.
+ * When the timer reaches 0:00, or the user taps End session, the session moves on to the photo step.
+ */
+@Composable
+fun ActiveSessionScreen(
+    courseId: String,
+    title: String,
+    onFinished: (plannedSeconds: Int, studiedSeconds: Int) -> Unit,
+    onDiscard: () -> Unit,
+    sessionViewModel: SessionViewModel,
+) {
+    val uiState by sessionViewModel.uiState.collectAsStateWithLifecycle()
+    var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
+    // Stops the screen from moving on twice (e.g. tapping End right as the timer reaches 0:00)
+    var finished by rememberSaveable { mutableStateOf(false) }
+    val courseCode = placeholderCourseById(courseId)?.code ?: courseId
+    val isPaused = !uiState.timerRunning && uiState.secondsRemaining > 0
+
+    KeepScreenOn()
+    // The system Back button asks before throwing the session away
+    BackHandler { showDiscardDialog = true }
+
+    // When the countdown reaches 0:00 by itself, the whole planned length was studied
+    LaunchedEffect(uiState.secondsRemaining, uiState.timerRunning) {
+        if (!finished && uiState.ringSeconds > 0 && uiState.secondsRemaining == 0 && !uiState.timerRunning) {
+            finished = true
+            onFinished(uiState.ringSeconds, uiState.ringSeconds)
+        }
+    }
+
+    SessionScaffold(
+        title = stringResource(R.string.session_active_title),
+        navigationIcon = Icons.Filled.Close,
+        navigationLabel = stringResource(R.string.session_close),
+        onNavigate = { showDiscardDialog = true },
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                courseCode,
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                fontFamily = FontFamily.Serif,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        // CITE (from Nick's SessionScreen): Google Gemini suggested using a Box to hold the progress ring
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(280.dp)
+                .align(Alignment.CenterHorizontally),
+        ) {
+            // CITE (from Nick's SessionScreen): Google Gemini gave the implementation for the CircularProgressIndicator
+            // The ring shrinks from full to empty as the time runs down
+            CircularProgressIndicator(
+                progress = {
+                    if (uiState.ringSeconds > 0) {
+                        uiState.secondsRemaining.toFloat() / uiState.ringSeconds.toFloat()
+                    } else {
+                        0f
+                    }
+                },
+                modifier = Modifier.matchParentSize(),
+                strokeWidth = 10.dp,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                strokeCap = StrokeCap.Round,
+            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    sessionViewModel.formatTime(),
+                    style = MaterialTheme.typography.displayMedium,
+                    fontFamily = FontFamily.Monospace,
+                )
+                Text(
+                    if (isPaused) {
+                        stringResource(R.string.session_paused)
+                    } else {
+                        stringResource(R.string.session_of_planned, formatClock(uiState.ringSeconds))
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (uiState.timerRunning) {
+                FilledTonalButton(
+                    onClick = { sessionViewModel.pauseTimer() },
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                ) {
+                    Icon(Icons.Filled.Pause, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.session_pause))
+                }
+            } else {
+                FilledTonalButton(
+                    onClick = { sessionViewModel.resumeTimer() },
+                    enabled = uiState.secondsRemaining > 0,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.session_resume))
+                }
+            }
+
+            Button(
+                onClick = {
+                    if (!finished) {
+                        finished = true
+                        sessionViewModel.pauseTimer()
+                        // Read the latest values straight from the ViewModel
+                        val state = sessionViewModel.uiState.value
+                        onFinished(state.ringSeconds, studiedSeconds(state.ringSeconds, state.secondsRemaining))
+                    }
+                },
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
+            ) {
+                Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.session_end))
+            }
+        }
+    }
+
+    if (showDiscardDialog) {
+        DiscardSessionDialog(
+            onConfirm = {
+                showDiscardDialog = false
+                sessionViewModel.resetTimer()
+                onDiscard()
+            },
+            onDismiss = { showDiscardDialog = false },
+        )
+    }
+}

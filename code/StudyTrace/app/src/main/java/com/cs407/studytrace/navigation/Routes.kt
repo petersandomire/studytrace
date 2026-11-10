@@ -23,4 +23,26 @@ import kotlinx.serialization.Serializable
 
 // Screens pushed on top of the tabs (bottom bar hidden)
 @Serializable data class CourseDetailRoute(val courseId: String)
+
+// Study session flow (T-10): prep -> active timer -> photo -> review.
+// SessionRoute is the prep screen; the later steps share its SessionViewModel.
 @Serializable data class SessionRoute(val courseId: String? = null)
+@Serializable data class ActiveSessionRoute(
+    val courseId: String,
+    val title: String,
+    val startedAtMillis: Long,
+)
+@Serializable data class SessionPhotoRoute(
+    val courseId: String,
+    val title: String,
+    val startedAtMillis: Long,
+    val plannedSeconds: Int,
+    val studiedSeconds: Int,
+)
+@Serializable data class SessionReviewRoute(
+    val courseId: String,
+    val title: String,
+    val startedAtMillis: Long,
+    val plannedSeconds: Int,
+    val studiedSeconds: Int,
+)
