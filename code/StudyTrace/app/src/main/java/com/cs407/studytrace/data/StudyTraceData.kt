@@ -24,16 +24,13 @@ data class Session(
     val courseId: String = "",
     val userId: String = "",
     val title: String = "",
+    val durationSeconds: Long = 0L,
+    val plannedSeconds: Long = 0L,
+    val startedAtMillis: Long = 0L,
     val createdAt: String = "",
     // Implement as array of files
     // Jiho said this should be a list of the Photo URLs returned by the Firebase Storage
-    val photoUrls: List<String> = emptyList(),
-    // Wall-clock time the session started, in epoch milliseconds
-    val startedAtMillis: Long = 0L,
-    // Time actually studied, in seconds (paused time is not counted)
-    val durationSeconds: Long = 0L,
-    // Length the user set the timer to, in seconds
-    val plannedSeconds: Long = 0L
+    val photoUrls: List<String> = emptyList()
 )
 
 data class Folder(
