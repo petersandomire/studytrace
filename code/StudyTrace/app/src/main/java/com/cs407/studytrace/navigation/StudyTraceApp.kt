@@ -23,6 +23,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.cs407.studytrace.data.AuthViewModel
+import com.cs407.studytrace.data.SessionViewModel
 import com.cs407.studytrace.ui.screens.auth.SignInScreen
 import com.cs407.studytrace.ui.screens.auth.SignUpScreen
 import com.cs407.studytrace.ui.screens.calendar.CalendarScreen
@@ -30,7 +32,6 @@ import com.cs407.studytrace.ui.screens.courses.CourseDetailScreen
 import com.cs407.studytrace.ui.screens.courses.CoursesScreen
 import com.cs407.studytrace.ui.screens.home.HomeScreen
 import com.cs407.studytrace.ui.screens.profile.ProfileScreen
-import com.cs407.studytrace.data.SessionViewModel
 import com.cs407.studytrace.ui.screens.session.ActiveSessionScreen
 import com.cs407.studytrace.ui.screens.session.SessionPhotoScreen
 import com.cs407.studytrace.ui.screens.session.SessionPrepScreen
@@ -115,8 +116,12 @@ fun StudyTraceApp() {
                     CalendarScreen()
                 }
                 composable<ProfileRoute> {
+                    val authViewModel: AuthViewModel = viewModel()
                     ProfileScreen(
-                        onSignOut = { navController.signOut() },
+                        onSignOut = {
+                            authViewModel.signOut()
+                            navController.signOut()
+                        },
                     )
                 }
 
@@ -254,8 +259,8 @@ private fun NavHostController.finishSession(courseId: String) {
     popBackStack<SessionRoute>(inclusive = true)
     val current = currentBackStackEntry
     val alreadyOnCourse = current != null &&
-        current.destination.hasRoute(CourseDetailRoute::class) &&
-        current.toRoute<CourseDetailRoute>().courseId == courseId
+            current.destination.hasRoute(CourseDetailRoute::class) &&
+            current.toRoute<CourseDetailRoute>().courseId == courseId
     if (!alreadyOnCourse) {
         navigate(CourseDetailRoute(courseId))
     }

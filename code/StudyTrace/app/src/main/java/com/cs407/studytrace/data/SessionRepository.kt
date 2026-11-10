@@ -10,9 +10,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.util.UUID
-
+import kotlinx.coroutines.withTimeout
+import android.content.Context
+import com.cs407.studytrace.data.Sync.SyncScheduler
+import com.google.firebase.auth.FirebaseAuth
 class SessionRepository(
     private val sessionDao: SessionDao,
+    private val context: Context,
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
     fun getSessions(courseId: String): Flow<List<Session>> {
@@ -28,18 +32,21 @@ class SessionRepository(
         } else {
             session.sessionId
         }
-        val finalSession = session.copy(sessionId = sessionId)
+        val finalSession = session.copy(sessionId = sessionId, lastUpdatedAt = System.currentTimeMillis() )
         val entity = SessionEntity.fromSession(finalSession, isSynced = false)
 
         sessionDao.insertSession(entity)
 
         try {
-            firestore.collection("Session")
-                .document(sessionId)
-                .set(finalSession)
-                .await()
+            withTimeout(5_000L) {
+                firestore.collection("Session")
+                    .document(sessionId)
+                    .set(finalSession)
+                    .await()
+            }
             sessionDao.markAsSynced(sessionId)
         } catch (_: Exception) {
+            SyncScheduler.syncNOW(context)
         }
 
         return finalSession
@@ -50,12 +57,15 @@ class SessionRepository(
         for (entity in unsyncedList) {
             val session = entity.toSession()
             try {
-                firestore.collection("Session")
-                    .document(session.sessionId)
-                    .set(session)
-                    .await()
+                withTimeout(5_000L) {
+                    firestore.collection("Session")
+                        .document(session.sessionId)
+                        .set(session)
+                        .await()
+                }
                 sessionDao.markAsSynced(session.sessionId)
             } catch (_: Exception) {
+                SyncScheduler.syncNOW(context)
             }
         }
     }
@@ -63,25 +73,32 @@ class SessionRepository(
     suspend fun deleteSession(session: Session) {
         sessionDao.deleteSession(session.sessionId)
         try {
-            firestore.collection("Session")
-                .document(session.sessionId)
-                .delete()
-                .await()
+            withTimeout(5_000L) {
+                firestore.collection("Session")
+                    .document(session.sessionId)
+                    .delete()
+                    .await()
+            }
         } catch (_: Exception) {
+            val tombstone = session.copy(deleted = true, lastUpdatedAt = System.currentTimeMillis())
+            sessionDao.insertSession(SessionEntity.fromSession(tombstone, isSynced = false))
+            SyncScheduler.syncNOW(context)
         }
     }
 
     private fun refreshSessionsFromFirestore(courseId: String) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val snapshot = firestore.collection("Session")
                     .whereEqualTo("courseId", courseId)
+                    .whereEqualTo("userId", uid)                          // ADD
                     .get()
                     .await()
 
                 val sessionsFromRemote = snapshot.documents.mapNotNull { it.toObject(Session::class.java) }
                 val entities = sessionsFromRemote.map { SessionEntity.fromSession(it, isSynced = true) }
-                sessionDao.insertSessions(entities)
+                entities.forEach { sessionDao.mergeFromServer(it) }
             } catch (_: Exception) {
             }
         }
