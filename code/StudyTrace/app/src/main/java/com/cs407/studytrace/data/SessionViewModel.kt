@@ -134,14 +134,14 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
     fun startTimer(hours: Int, minutes: Int) {
         // Validate the inputs, make sure the numbers entered are appropriate
         // Make sure the hours are nonnegative and measure a realistic study session
-        if (hours < 0 || hours > 24) {
+        if (hours < 0 || hours > 23) {
             _uiState.value = _uiState.value.copy(error = "The hours entered must be nonnegative and less than or equal to 24!")
             return
         }
 
 
         // Make sure the minutes are nonnegative and capped at 60
-        if (minutes < 0 || minutes > 60) {
+        if (minutes < 0 || minutes > 59) {
             _uiState.value = _uiState.value.copy(error = "The minutes entered must be nonnegative and less than or equal to 60!")
             return
         }
@@ -219,6 +219,27 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
         else {
             val formattedTime = String.format("%d:%02d:%02d", hours, minutes, seconds)
             return formattedTime
+        }
+    }
+
+
+    /* CITE: Google Gemini suggested implementing a new method in SessionViewModel to update
+       the time on the timer ring when the user enters in values */
+    fun updateRingPreviewTime(hours: Int, minutes: Int) {
+        if (!_uiState.value.timerRunning) {
+            if ((hours < 0 || hours >= 24) || (minutes < 0 || minutes >= 60)) {
+                val totalSeconds = 0
+                _uiState.value = _uiState.value.copy(
+                    secondsRemaining = totalSeconds,
+                    ringSeconds = totalSeconds
+                )
+            } else {
+                val totalSeconds = (hours * 60 * 60) + (minutes * 60)
+                _uiState.value = _uiState.value.copy(
+                    secondsRemaining = totalSeconds,
+                    ringSeconds = totalSeconds
+                )
+            }
         }
     }
 }
