@@ -9,6 +9,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.google.firebase.auth.FirebaseAuth
+import java.time.Instant
 
 
 data class SessionState(
@@ -52,9 +54,19 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
             _uiState.value = _uiState.value.copy(error = null)
 
 
-            dataRepository.getSessions(courseId, onComplete = { sessionList ->
-                _uiState.value = _uiState.value.copy(sessions = sessionList, isLoading = false)
-            })
+            dataRepository.getSessions(
+                courseId,
+                userId = FirebaseAuth.getInstance().currentUser?.uid,
+                onFailure = { e ->
+                    _uiState.value = _uiState.value.copy(error = e.message, isLoading = false)
+                },
+                onComplete = { sessionList ->
+                    _uiState.value = _uiState.value.copy(
+                        sessions = sessionList.sortedByDescending { it.startedAtMillis },
+                        isLoading = false
+                    )
+                }
+            )
         } catch (e: Exception) {
             _uiState.value = _uiState.value.copy(error = e.message, isLoading = false)
         }
@@ -164,6 +176,13 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
 
 
         // Use a coroutine on timerJob to consistently change the seconds
+        runCountdown()
+    }
+
+
+    private fun runCountdown() {
+        // Before counting down, make sure an existing countdown is cancelled
+        timerJob?.cancel()
         timerJob = viewModelScope.launch {
             while (_uiState.value.timerRunning) {
                 // If the total seconds hit zero, break out of the loop
@@ -185,6 +204,14 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
         // CITE: Gemini reminded me to cancel the current job safely before setting timerRunning = false
         timerJob?.cancel()
         _uiState.value = _uiState.value.copy(timerRunning = false)
+    }
+
+
+    fun resumeTimer() {
+        val state = _uiState.value
+        if (state.timerRunning || state.secondsRemaining <= 0) return
+        _uiState.value = state.copy(timerRunning = true, error = null)
+        runCountdown()
     }
 
 
@@ -240,6 +267,63 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
                     ringSeconds = totalSeconds
                 )
             }
+        }
+    }
+
+
+    fun saveCompletedSession(
+        courseId: String,
+        title: String,
+        startedAtMillis: Long,
+        plannedSeconds: Int,
+        studiedSeconds: Int,
+        onSaved: (Session) -> Unit
+    ) {
+        if (courseId.isBlank()) {
+            _uiState.value = _uiState.value.copy(error = "The courseId was blank while being passed to saveCompletedSession() in SessionViewModel!")
+            return
+        }
+
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId.isNullOrBlank()) {
+            _uiState.value = _uiState.value.copy(error = "No user was signed in while saving a session in SessionViewModel!")
+            return
+        }
+
+        val newSession = Session(
+            courseId = courseId,
+            userId = userId,
+            title = title,
+            createdAt = Instant.now().toString(),
+            startedAtMillis = startedAtMillis,
+            durationSeconds = studiedSeconds.toLong(),
+            plannedSeconds = plannedSeconds.toLong()
+        )
+
+        _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+
+        try {
+            dataRepository.addSession(
+                newSession,
+                onFailure = { e ->
+                    _uiState.value = _uiState.value.copy(
+                        error = e.message ?: "Saving the session failed in SessionViewModel!",
+                        isLoading = false
+                    )
+                },
+                onComplete = { session ->
+                    // The session is saved, so stop the timer before the screen moves on
+                    timerJob?.cancel()
+                    _uiState.value = _uiState.value.copy(
+                        sessions = _uiState.value.sessions + session,
+                        isLoading = false,
+                        timerRunning = false
+                    )
+                    onSaved(session)
+                }
+            )
+        } catch (e: Exception) {
+            _uiState.value = _uiState.value.copy(error = e.message, isLoading = false)
         }
     }
 }
