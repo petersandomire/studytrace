@@ -1,0 +1,189 @@
+package com.cs407.studytrace.ui.screens.session
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cs407.studytrace.R
+import com.cs407.studytrace.data.SessionViewModel
+import com.cs407.studytrace.ui.placeholderCourses
+
+// Quick-pick lengths shown as chips above the hours/minutes fields
+private val presetMinutes = listOf(25, 45, 60, 90)
+
+/**
+ * First step of a study session: pick a course, say what you're working on, and choose a length.
+ * "Start session" starts the countdown in SessionViewModel and moves to the active timer screen.
+ */
+@Composable
+fun SessionPrepScreen(
+    initialCourseId: String?,
+    onStart: (courseId: String, title: String, startedAtMillis: Long) -> Unit,
+    onBack: () -> Unit,
+    sessionViewModel: SessionViewModel = viewModel(),
+) {
+    var selectedCourseId by rememberSaveable {
+        mutableStateOf(initialCourseId ?: placeholderCourses.firstOrNull()?.id)
+    }
+    var focusText by rememberSaveable { mutableStateOf("") }
+    var hoursText by rememberSaveable { mutableStateOf("0") }
+    var minutesText by rememberSaveable { mutableStateOf("25") }
+
+    // null when the fields don't make a usable length
+    val length = parseSessionLength(hoursText, minutesText)
+    val defaultTitle = stringResource(R.string.session_default_title)
+
+    val fieldColors = TextFieldDefaults.colors(
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        disabledIndicatorColor = Color.Transparent,
+    )
+
+    SessionScaffold(
+        title = stringResource(R.string.session_prep_title),
+        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
+        navigationLabel = stringResource(R.string.session_back),
+        onNavigate = onBack,
+    ) {
+        SessionHeader(
+            eyebrow = stringResource(R.string.session_prep_eyebrow),
+            heading = stringResource(R.string.session_prep_heading),
+            subtitle = stringResource(R.string.session_prep_subtitle),
+        )
+
+        // Course
+        SessionSectionLabel(stringResource(R.string.session_course_label))
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            placeholderCourses.forEach { course ->
+                FilterChip(
+                    selected = course.id == selectedCourseId,
+                    onClick = { selectedCourseId = course.id },
+                    label = { Text(course.code) },
+                )
+            }
+        }
+
+        // What the session is about (saved as the session's title)
+        SessionSectionLabel(stringResource(R.string.session_focus_label))
+        TextField(
+            value = focusText,
+            onValueChange = { focusText = it },
+            placeholder = { Text(stringResource(R.string.session_focus_placeholder)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Done,
+            ),
+            shape = RoundedCornerShape(8.dp),
+            colors = fieldColors,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        // Session length: quick picks, or type hours and minutes
+        SessionSectionLabel(stringResource(R.string.session_length_label))
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            presetMinutes.forEach { minutes ->
+                FilterChip(
+                    selected = length?.totalSeconds == minutes * 60,
+                    onClick = {
+                        hoursText = (minutes / 60).toString()
+                        minutesText = (minutes % 60).toString()
+                    },
+                    label = { Text(stringResource(R.string.session_preset_minutes, minutes)) },
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            // From Nick's SessionScreen: only accept up to two digits in each field
+            OutlinedTextField(
+                value = hoursText,
+                onValueChange = { newValue ->
+                    if (newValue.length <= 2 && newValue.all { c -> c.isDigit() }) hoursText = newValue
+                },
+                label = { Text(stringResource(R.string.session_hours_label)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = minutesText,
+                onValueChange = { newValue ->
+                    if (newValue.length <= 2 && newValue.all { c -> c.isDigit() }) minutesText = newValue
+                },
+                label = { Text(stringResource(R.string.session_minutes_label)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        if (length != null) {
+            Text(
+                stringResource(R.string.session_length_preview, formatClock(length.totalSeconds)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                stringResource(R.string.session_length_error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+
+        Button(
+            onClick = {
+                val courseId = selectedCourseId
+                if (courseId != null && length != null) {
+                    sessionViewModel.startTimer(length.hours, length.minutes)
+                    // startTimer() refuses lengths it can't use, so only move on if the timer started
+                    if (sessionViewModel.uiState.value.timerRunning) {
+                        onStart(courseId, focusText.trim().ifBlank { defaultTitle }, System.currentTimeMillis())
+                    }
+                }
+            },
+            enabled = selectedCourseId != null && length != null,
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+        ) {
+            Text(stringResource(R.string.session_start_button))
+        }
+    }
+}

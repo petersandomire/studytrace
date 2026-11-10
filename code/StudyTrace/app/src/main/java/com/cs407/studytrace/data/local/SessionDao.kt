@@ -14,10 +14,10 @@ interface SessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSessions(sessions: List<SessionEntity>)
 
-    @Query("SELECT * FROM sessions WHERE courseId = :courseId ORDER BY startTimeMillis DESC")
+    @Query("SELECT * FROM sessions WHERE courseId = :courseId ORDER BY startedAtMillis DESC")
     fun getSessionsByCourse(courseId: String): Flow<List<SessionEntity>>
 
-    @Query("SELECT * FROM sessions WHERE courseId = :courseId ORDER BY startTimeMillis DESC")
+    @Query("SELECT * FROM sessions WHERE courseId = :courseId ORDER BY startedAtMillis DESC")
     suspend fun getSessionsByCourseOnce(courseId: String): List<SessionEntity>
 
     @Query("SELECT * FROM sessions WHERE isSynced = 0")

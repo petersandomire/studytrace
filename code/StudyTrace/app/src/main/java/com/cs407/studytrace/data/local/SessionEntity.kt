@@ -13,9 +13,8 @@ data class SessionEntity(
     val userId: String,
     val title: String,
     val durationSeconds: Long = 0L,
-    val targetDurationSeconds: Long = 0L,
-    val startTimeMillis: Long = 0L,
-    val endTimeMillis: Long = 0L,
+    val plannedSeconds: Long = 0L,
+    val startedAtMillis: Long = 0L,
     val createdAt: String = "",
     val photoUrls: List<String> = emptyList(),
     val isSynced: Boolean = false
@@ -27,9 +26,8 @@ data class SessionEntity(
             userId = userId,
             title = title,
             durationSeconds = durationSeconds,
-            targetDurationSeconds = targetDurationSeconds,
-            startTimeMillis = startTimeMillis,
-            endTimeMillis = endTimeMillis,
+            plannedSeconds = plannedSeconds,
+            startedAtMillis = startedAtMillis,
             createdAt = createdAt,
             photoUrls = photoUrls
         )
@@ -43,9 +41,8 @@ data class SessionEntity(
                 userId = session.userId,
                 title = session.title,
                 durationSeconds = session.durationSeconds,
-                targetDurationSeconds = session.targetDurationSeconds,
-                startTimeMillis = session.startTimeMillis,
-                endTimeMillis = session.endTimeMillis,
+                plannedSeconds = session.plannedSeconds,
+                startedAtMillis = session.startedAtMillis,
                 createdAt = session.createdAt,
                 photoUrls = session.photoUrls,
                 isSynced = isSynced
