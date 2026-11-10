@@ -101,13 +101,19 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 
 | Entity | Key Fields | Source | Stored In |
 |--------|------------|--------|-----------|
-| [e.g., `Task`] | [e.g., id, title, createdAt] | [e.g., user input] | [e.g., Room] |
+| `User` | userId, email, displayName | Sign Up | Firebase Auth |
+| `Course` | courseId, userId, courseName, color | User input | Firestore |
+| `Session` | sessionId, courseId, userId, title, durationSeconds, plannedSeconds, startedAtMillis, photoUrls | Timer flow | Firestore + Room (offline copy) |
+| `Folder` | folderId, courseId, folderName | User input (planned) | Firestore |
+| Photos (M3) | URLs in `Session.photoUrls` | Camera | Firebase Storage (planned) |
 
 **External APIs:**
 
 | API | Purpose | Notes |
 |-----|---------|-------|
-| [Name] | [What the app uses it for] | [e.g., rate limits, offline fallback] |
+| Firebase Auth | Sign up / sign in | Needs network to sign in |
+| Cloud Firestore | Store courses, sessions, folders | Offline sessions sync later via WorkManager |
+| Firebase Storage | Session photos (M3) | Planned |
 
 ## 5. Tech Stack
 
@@ -115,17 +121,23 @@ Libraries and frameworks the app uses. Development tools, language, and SDK vers
 
 | Purpose | Technology |
 |---------|------------|
-| UI | [e.g., Jetpack Compose with Material 3; or Flutter widgets] |
-| Navigation | [e.g., Navigation Compose; or go_router] |
-| State | [e.g., ViewModel, StateFlow] |
-| Local storage | [e.g., Room, DataStore] |
-| Networking | [e.g., Retrofit] |
-| Other SDKs | [e.g., Google Maps SDK, CameraX] |
-
+| UI | Jetpack Compose, Material 3 |
+| Navigation | Navigation Compose (type-safe routes) |
+| State | ViewModel, StateFlow |
+| Local storage | Room |
+| Networking | Firebase Auth, Cloud Firestore |
+| Other SDKs | WorkManager, Notifications, CameraX (planned) |
 ## 6. Design Decisions
 
 Record significant choices so teammates and reviewers understand why the app is built this way.
 
 | Decision | Alternatives Considered | Reason |
 |----------|-------------------------|--------|
-| [e.g., Store tasks in Room] | [e.g., DataStore] | [e.g., Tasks need queries and sorting.] |
+| Decision | Alternatives Considered | Reason |
+|----------|-------------------------|--------|
+| Firebase as backend | Custom REST API | No server to build or host |
+| Save sessions to Room first | Firestore only | Sessions aren't lost when offline |
+| Sync with WorkManager | Retry in ViewModel | Retries even after the app closes |
+| Device-generated session IDs | Firestore auto-IDs | ID exists before going online |
+| Store time in seconds/millis | Formatted strings | Easy math and sorting |
+| Timer in ViewModel (for now) | Foreground service | Quick for M2; move to a service for QR-01 |
