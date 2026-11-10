@@ -73,9 +73,9 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 
 | State Holder (e.g., ViewModel) | UI State It Exposes | Events It Handles |
 |--------------------------------|---------------------|-------------------|
-| AuthViewModel | [e.g., list of tasks, loading flag] | [e.g., task tapped, task deleted] |
-| CourseViewModel | [e.g., title text, error message] | [e.g., title changed, save tapped] |
-| SessionViewModel | The current active session with its time, also displays notifications | [e.g., title changed, save tapped] |
+| AuthViewModel | Manages and authenticates accounts | User sign-in / sign-out |
+| CourseViewModel | Manages courses with their relevant sessions | Saving and associating a coursw with a session |
+| SessionViewModel | Manages session details and time | Sets timer with session, makes sure session persists outside of app  |
 
 ## 4. Storage and Data
 
