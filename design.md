@@ -64,8 +64,6 @@ flowchart TD
     Profile -->|Sign out| SignIn
 ```
 
-Sign In and Sign Up are removed from the back stack after signing in, so Back on Home exits the app. The bottom bar shows only on the four tabs. Discarding a session returns to wherever it was started (Home or Course Detail).
-```
 
 **Wireframes:** [Link to Figma, or images in `docs/wireframes/`]
 
