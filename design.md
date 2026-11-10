@@ -26,25 +26,46 @@ flowchart LR
 
 | Screen | Purpose | Acceptance Criteria Supported |
 |--------|---------|-------------------------------|
-| Sign in Screen | If the user have a unique account with a password, the user can sign in to their account. | AC-03 |
-| Sign out Screen | The user can exit their unique account, and their data is saved. | AC-03 |
-| Calendar Screen | The user can see what upcoming assignments/tasks are due 48 hours ahead of time | AC-02 |
-| Course Detail Screen | The user can see specific details about past sessions for a related course. | AC-02, AC-03, AC-04 |
-| CoursesScreen | The user can see all of their courses that contain sessions specific to each course | AC-03 |
-| HomeScreen | The user has multiple ways to enter different screens, start a session, and view their profile. | AC-03 |
-| ProfileScreen | The user can see their specific profile details, such as their username and password. | AC-01, AC-03, AC-04 |
-| SessionScreen | The user can control the timer, choose their class, and see their saved session after the timer ends. | AC-01, AC-02, AC-03, AC-04 |
+| Sign In | Sign in with email and password through Firebase Authentication, or go to Sign Up. | AC-03 |
+| Sign Up | Create an account with a name, email, and password (with strength checks). | AC-03 |
+| Home | See weekly progress, pick a course and launch a focus session, see assignments due and the most recent session, and open the profile. | AC-01, AC-03 |
+| Courses | See all of the user's courses and open one. | AC-03 |
+| Course Detail | See the course's past sessions (newest first, with time studied and date) and start a session for that course. Study plan and grades come later. | AC-01, AC-03, AC-04 (later) |
+| Calendar | See upcoming assignments, exams, and sessions by date (M3). | AC-02 |
+| Profile | See account details (name and email) and sign out. Signing out keeps the user's data saved. | AC-03 |
+| Session Prep | Pick a course, name what the session is for, and choose a length (25/45/60/90 minutes or custom hours and minutes). | AC-01, AC-03 |
+| Active Timer | Count down with a progress ring; pause, resume, or end the session. Back asks before discarding. | AC-01, QR-01 |
+| Photo Trace | Placeholder for capturing a photo of notes or a whiteboard (camera arrives in M3). | M3 photo capture |
+| Session Review | See time studied, planned length, and start time; save or discard. Saving opens the course's detail screen. | AC-01, AC-03 |
 
 **Navigation:**
 
 ```mermaid
-flowchart LR
-    A[Task List] --> B[Add Task]
-    B --> A
-    A --> C[Task Detail]
+flowchart TD
+    SignIn["Sign In"] <--> SignUp["Sign Up"]
+    SignIn --> Home
+    SignUp --> Home
+    subgraph Tabs["Bottom navigation"]
+        Home
+        Courses
+        Calendar
+        Profile
+    end
+    Courses --> CourseDetail["Course Detail"]
+    Home --> Prep["Session Prep"]
+    CourseDetail --> Prep
+    Prep --> Active["Active Timer"]
+    Active --> Photo["Photo Trace"]
+    Photo --> Review["Session Review"]
+    Review -->|Save| CourseDetail
+    Active -.->|Discard| Home
+    Photo -.->|Discard| Home
+    Review -.->|Discard| Home
+    Profile -->|Sign out| SignIn
 ```
 
-**Wireframes:** [Link to Figma, or images in `docs/wireframes/`]
+
+**Wireframes:** [StudyTrace wireframes (Figma)](https://www.figma.com/design/MpTo28InDzujArqKkujHaw/Wireframes-Kit---Free-wireframing-Websites-and-SaaS-UI-UX--Community-?node-id=1140-6414)
 
 ### App Icon
 
@@ -70,9 +91,9 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 
 | State Holder (e.g., ViewModel) | UI State It Exposes | Events It Handles |
 |--------------------------------|---------------------|-------------------|
-| AuthViewModel | [e.g., list of tasks, loading flag] | [e.g., task tapped, task deleted] |
-| CourseViewModel | [e.g., title text, error message] | [e.g., title changed, save tapped] |
-| SessionViewModel | The current active session with its time, also displays notifications | [e.g., title changed, save tapped] |
+| AuthViewModel | Manages and authenticates accounts | User sign-in / sign-out |
+| CourseViewModel | Manages courses with their relevant sessions | Saving and associating a coursw with a session |
+| SessionViewModel | Manages session details and time | Sets timer with session, makes sure session persists outside of app  |
 
 ## 4. Storage and Data
 
@@ -80,13 +101,19 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 
 | Entity | Key Fields | Source | Stored In |
 |--------|------------|--------|-----------|
-| [e.g., `Task`] | [e.g., id, title, createdAt] | [e.g., user input] | [e.g., Room] |
+| `User` | userId, email, displayName | Sign Up | Firebase Auth |
+| `Course` | courseId, userId, courseName, color | User input | Firestore |
+| `Session` | sessionId, courseId, userId, title, durationSeconds, plannedSeconds, startedAtMillis, photoUrls | Timer flow | Firestore + Room (offline copy) |
+| `Folder` | folderId, courseId, folderName | User input (planned) | Firestore |
+| Photos (M3) | URLs in `Session.photoUrls` | Camera | Firebase Storage (planned) |
 
 **External APIs:**
 
 | API | Purpose | Notes |
 |-----|---------|-------|
-| [Name] | [What the app uses it for] | [e.g., rate limits, offline fallback] |
+| Firebase Auth | Sign up / sign in | Needs network to sign in |
+| Cloud Firestore | Store courses, sessions, folders | Offline sessions sync later via WorkManager |
+| Firebase Storage | Session photos (M3) | Planned |
 
 ## 5. Tech Stack
 
@@ -94,17 +121,23 @@ Libraries and frameworks the app uses. Development tools, language, and SDK vers
 
 | Purpose | Technology |
 |---------|------------|
-| UI | [e.g., Jetpack Compose with Material 3; or Flutter widgets] |
-| Navigation | [e.g., Navigation Compose; or go_router] |
-| State | [e.g., ViewModel, StateFlow] |
-| Local storage | [e.g., Room, DataStore] |
-| Networking | [e.g., Retrofit] |
-| Other SDKs | [e.g., Google Maps SDK, CameraX] |
-
+| UI | Jetpack Compose, Material 3 |
+| Navigation | Navigation Compose (type-safe routes) |
+| State | ViewModel, StateFlow |
+| Local storage | Room |
+| Networking | Firebase Auth, Cloud Firestore |
+| Other SDKs | WorkManager, Notifications, CameraX (planned) |
 ## 6. Design Decisions
 
 Record significant choices so teammates and reviewers understand why the app is built this way.
 
 | Decision | Alternatives Considered | Reason |
 |----------|-------------------------|--------|
-| [e.g., Store tasks in Room] | [e.g., DataStore] | [e.g., Tasks need queries and sorting.] |
+| Decision | Alternatives Considered | Reason |
+|----------|-------------------------|--------|
+| Firebase as backend | Custom REST API | No server to build or host |
+| Save sessions to Room first | Firestore only | Sessions aren't lost when offline |
+| Sync with WorkManager | Retry in ViewModel | Retries even after the app closes |
+| Device-generated session IDs | Firestore auto-IDs | ID exists before going online |
+| Store time in seconds/millis | Formatted strings | Easy math and sorting |
+| Timer in ViewModel (for now) | Foreground service | Quick for M2; move to a service for QR-01 |

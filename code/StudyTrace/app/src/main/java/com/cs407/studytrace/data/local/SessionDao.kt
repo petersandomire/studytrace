@@ -5,27 +5,45 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
+import androidx.room.Transaction
 
 @Dao
-interface SessionDao {
+abstract class SessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSession(session: SessionEntity)
+    abstract suspend fun insertSession(session: SessionEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSessions(sessions: List<SessionEntity>)
+    abstract suspend fun insertSessions(sessions: List<SessionEntity>)
+
+    @Query("SELECT * FROM sessions WHERE courseId = :courseId AND deleted = 0 ORDER BY startedAtMillis DESC")
+    abstract fun getSessionsByCourse(courseId: String): Flow<List<SessionEntity>>
 
     @Query("SELECT * FROM sessions WHERE courseId = :courseId ORDER BY startedAtMillis DESC")
-    fun getSessionsByCourse(courseId: String): Flow<List<SessionEntity>>
-
-    @Query("SELECT * FROM sessions WHERE courseId = :courseId ORDER BY startedAtMillis DESC")
-    suspend fun getSessionsByCourseOnce(courseId: String): List<SessionEntity>
+    abstract suspend fun getSessionsByCourseOnce(courseId: String): List<SessionEntity>
 
     @Query("SELECT * FROM sessions WHERE isSynced = 0")
-    suspend fun getUnsyncedSessions(): List<SessionEntity>
+    abstract suspend fun getUnsyncedSessions(): List<SessionEntity>
 
     @Query("UPDATE sessions SET isSynced = 1 WHERE sessionId = :sessionId")
-    suspend fun markAsSynced(sessionId: String)
+    abstract  suspend fun markAsSynced(sessionId: String)
 
     @Query("DELETE FROM sessions WHERE sessionId = :sessionId")
-    suspend fun deleteSession(sessionId: String)
+    abstract suspend fun deleteSession(sessionId: String)
+
+    @Query("SELECT * FROM sessions WHERE sessionId = :sessionId")
+    abstract suspend fun getSessionById(sessionId: String): SessionEntity?
+
+    @Query("SELECT * FROM sessions WHERE userId = :userId AND isSynced = 0")
+    abstract suspend fun getPendingSessions(userId: String): List<SessionEntity>
+
+    @Query("UPDATE sessions SET isSynced = 1 WHERE sessionId = :sessionId AND updatedAt = :updatedAt")
+    abstract suspend fun markSynced(sessionId: String, updatedAt: Long)
+
+    @Transaction
+    open suspend fun mergeFromServer(remote: SessionEntity) {
+        val local = getSessionById(remote.sessionId)
+        if (local == null || (local.isSynced && local != remote)) {
+            insertSession(remote)
+        }
+    }
 }
