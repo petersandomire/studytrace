@@ -24,6 +24,10 @@ data class Session(
     val courseId: String = "",
     val userId: String = "",
     val title: String = "",
+    val durationSeconds: Long = 0L,
+    val targetDurationSeconds: Long = 0L,
+    val startTimeMillis: Long = 0L,
+    val endTimeMillis: Long = 0L,
     val createdAt: String = "",
     // Implement as array of files
     // Jiho said this should be a list of the Photo URLs returned by the Firebase Storage
