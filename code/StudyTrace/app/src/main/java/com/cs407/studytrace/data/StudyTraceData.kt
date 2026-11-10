@@ -24,6 +24,9 @@ data class Session(
     val courseId: String = "",
     val userId: String = "",
     val title: String = "",
+    val durationSeconds: Long = 0L,
+    val plannedSeconds: Long = 0L,
+    val startedAtMillis: Long = 0L,
     val createdAt: String = "",
     // Implement as array of files
     // Jiho said this should be a list of the Photo URLs returned by the Firebase Storage
@@ -126,7 +129,12 @@ class StudyTraceData {
     }
 
     // CITE: Gemini told me to have an onComplete parameter for .addOnSuccessListener
-    fun getSessions(courseId: String, onComplete: (List<Session>) -> Unit) {
+    fun getSessions(
+        courseId: String,
+        userId: String? = null,
+        onFailure: (Exception) -> Unit = {},
+        onComplete: (List<Session>) -> Unit
+    ) {
         if (courseId == null) {
             throw IllegalArgumentException("The courseId passed to getSessions() was null!")
         }
@@ -138,7 +146,11 @@ class StudyTraceData {
         val sessionList = mutableListOf<Session>()
 
         // Implemented similar logic to getCourses()
-        studyDatabase.collection("Session").whereEqualTo("courseId", courseId).get()
+        var query = studyDatabase.collection("Session").whereEqualTo("courseId", courseId)
+        if (!userId.isNullOrBlank()) {
+            query = query.whereEqualTo("userId", userId)
+        }
+        query.get()
             .addOnSuccessListener { task ->
                 for (document in task.documents) {
                     val session = document.toObject(Session::class.java)
@@ -148,11 +160,16 @@ class StudyTraceData {
                 }
                 onComplete(sessionList)
             }
+            .addOnFailureListener { e -> onFailure(e) }
     }
 
     // For the second implementation, used an addOnSuccessListener instead
     // CITE: Gemini suggested using an onComplete lambda
-    fun addSession(session: Session, onComplete: (Session) -> Unit = {}) {
+    fun addSession(
+        session: Session,
+        onFailure: (Exception) -> Unit = {},
+        onComplete: (Session) -> Unit = {}
+    ) {
         // If the session is null, throw an IllegalArgumentException
         if (session == null) {
             throw IllegalArgumentException("The Course passed to createCourse() was null!")
@@ -178,6 +195,7 @@ class StudyTraceData {
             .addOnSuccessListener {
                 onComplete(sessionCopy)
             }
+            .addOnFailureListener { e -> onFailure(e) }
     }
 
 

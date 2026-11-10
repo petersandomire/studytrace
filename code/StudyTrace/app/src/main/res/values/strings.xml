@@ -33,4 +33,64 @@
     <string name="signin_button">Log In</string>
     <string name="no_account">Don\'t have an account?</string>
     <string name="sign_up">Sign up</string>
+
+    <!-- Study session workflow (T-10) -->
+    <string name="session_back">Back</string>
+    <string name="session_close">Close</string>
+    <string name="session_default_title">Study session</string>
+
+    <string name="session_prep_title">New session</string>
+    <string name="session_prep_eyebrow">Study session</string>
+    <string name="session_prep_heading">Set up your session</string>
+    <string name="session_prep_subtitle">Pick a course, name what you\'re working on, and choose how long to focus.</string>
+    <string name="session_course_label">Course</string>
+    <string name="session_focus_label">What are you working on?</string>
+    <string name="session_focus_placeholder">e.g. Problem set 8</string>
+    <string name="session_length_label">Session length</string>
+    <string name="session_preset_minutes">%1$d min</string>
+    <string name="session_hours_label">Hours</string>
+    <string name="session_minutes_label">Minutes</string>
+    <string name="session_length_preview">Timer: %1$s</string>
+    <string name="session_length_error">Enter 0–23 hours and 0–59 minutes, longer than zero.</string>
+    <string name="session_start_button">Start session</string>
+
+    <string name="session_active_title">Focus session</string>
+    <string name="session_paused">Paused</string>
+    <string name="session_of_planned">of %1$s</string>
+    <string name="session_pause">Pause</string>
+    <string name="session_resume">Resume</string>
+    <string name="session_end">End session</string>
+
+    <string name="session_photo_title">Photo trace</string>
+    <string name="session_photo_eyebrow">Optional</string>
+    <string name="session_photo_heading">Capture your work</string>
+    <string name="session_photo_subtitle">Snap a photo of your notes or whiteboard so you remember what you covered.</string>
+    <string name="session_photo_placeholder">Camera coming in Milestone 3</string>
+    <string name="session_take_photo">Take photo</string>
+    <string name="session_continue_review">Continue to review</string>
+
+    <string name="session_review_title">Review session</string>
+    <string name="session_review_eyebrow">Session complete</string>
+    <string name="session_review_heading">Nice work</string>
+    <string name="session_time_studied">Time studied</string>
+    <string name="session_planned_length">Planned length</string>
+    <string name="session_started_at">Started</string>
+    <string name="session_photos">Photos</string>
+    <string name="session_no_photos">None yet</string>
+    <string name="session_save">Save session</string>
+    <string name="session_save_error">Couldn\'t save this session. Check your connection and try again.</string>
+    <string name="session_discard_button">Discard session</string>
+
+    <string name="session_discard_title">Discard this session?</string>
+    <string name="session_discard_message">Your study time won\'t be saved.</string>
+    <string name="session_discard_confirm">Discard</string>
+    <string name="session_discard_keep">Keep session</string>
+
+    <string name="course_fallback_title">Course</string>
+    <string name="course_start_session">Start a session</string>
+    <string name="course_past_sessions">Past sessions</string>
+    <string name="course_no_sessions">No sessions yet. Start one to see it here.</string>
+    <string name="course_sessions_error">Couldn\'t load sessions.</string>
+    <string name="session_row_summary">%1$s session · %2$s</string>
+    <string name="session_row_summary_no_date">%1$s session</string>
 </resources>

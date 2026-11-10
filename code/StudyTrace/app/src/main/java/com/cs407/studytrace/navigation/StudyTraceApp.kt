@@ -10,8 +10,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
@@ -110,12 +113,8 @@ fun StudyTraceApp() {
                     CalendarScreen()
                 }
                 composable<ProfileRoute> {
-                    val authViewModel: AuthViewModel = viewModel()
                     ProfileScreen(
-                        onSignOut = {
-                            authViewModel.signOut()
-                            navController.signOut()
-                        },
+                        onSignOut = { navController.signOut() },
                     )
                 }
 
