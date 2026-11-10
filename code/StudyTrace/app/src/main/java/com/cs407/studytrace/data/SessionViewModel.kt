@@ -21,10 +21,8 @@ data class SessionState(
     val timerRunning: Boolean = false
 )
 
-class SessionViewModel(
-    application: Application,
-    private val repository: SessionRepository = SessionRepository(AppDatabase.getDatabase(application).sessionDao())
-) : AndroidViewModel(application) {
+class SessionViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository: SessionRepository = SessionRepository(AppDatabase.getDatabase(application).sessionDao(), application)
 
     private val _uiState = MutableStateFlow(SessionState())
     val uiState = _uiState.asStateFlow()

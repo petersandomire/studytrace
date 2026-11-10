@@ -17,6 +17,8 @@ data class SessionEntity(
     val startedAtMillis: Long = 0L,
     val createdAt: String = "",
     val photoUrls: List<String> = emptyList(),
+    val deleted: Boolean = false,
+    val updatedAt: Long = 0L,
     val isSynced: Boolean = false
 ) {
     fun toSession(): Session {
@@ -29,7 +31,9 @@ data class SessionEntity(
             plannedSeconds = plannedSeconds,
             startedAtMillis = startedAtMillis,
             createdAt = createdAt,
-            photoUrls = photoUrls
+            photoUrls = photoUrls,
+            lastUpdatedAt = updatedAt,
+            deleted = deleted
         )
     }
 
@@ -45,12 +49,15 @@ data class SessionEntity(
                 startedAtMillis = session.startedAtMillis,
                 createdAt = session.createdAt,
                 photoUrls = session.photoUrls,
+                updatedAt = session.lastUpdatedAt,
+                deleted = session.deleted,
                 isSynced = isSynced
             )
         }
     }
 }
 
+fun Session.toSessionEntity(pendingSync: Boolean) = SessionEntity.fromSession(this, isSynced = !pendingSync)
 class Converters {
     @TypeConverter
     fun fromStringList(value: List<String>?): String {
@@ -62,4 +69,5 @@ class Converters {
         if (value.isNullOrEmpty()) return emptyList()
         return value.split(",")
     }
+
 }

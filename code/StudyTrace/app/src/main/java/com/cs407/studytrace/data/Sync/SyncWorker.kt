@@ -5,9 +5,8 @@ import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.cs407.studytrace.data.Session
-import com.cs407.studytrace.data.localStore.SessionDatabase
-import com.cs407.studytrace.data.localStore.toSession
-import com.cs407.studytrace.data.localStore.toSessionEntity
+import com.cs407.studytrace.data.local.AppDatabase
+import com.cs407.studytrace.data.local.toSessionEntity
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -24,7 +23,8 @@ class SyncWorker(
     appContext: Context,
     params: WorkerParameters
 ): CoroutineWorker(appContext,params){
-    private val sessionDao = SessionDatabase.getDatabase(appContext).sessionDao()
+
+    private val sessionDao = AppDatabase.getDatabase(appContext).sessionDao()
     private val firestore = FirebaseFirestore.getInstance()
 
     override suspend fun doWork(): Result{
