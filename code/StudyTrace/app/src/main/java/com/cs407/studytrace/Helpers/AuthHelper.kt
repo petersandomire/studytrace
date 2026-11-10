@@ -22,7 +22,7 @@ fun emailChecker(email: String): EmailResult {
 
 fun checkPassword(password: String): PasswordResult {
     if (password.isEmpty()) return PasswordResult.Empty
-    if (password.length < 6) return PasswordResult.Short
+    if (password.length < 8) return PasswordResult.Short
     val hasDigit = Regex("\\d").containsMatchIn(password)
     val hasLower = Regex("[a-z]").containsMatchIn(password)
     val hasUpper = Regex("[A-Z]").containsMatchIn(password)

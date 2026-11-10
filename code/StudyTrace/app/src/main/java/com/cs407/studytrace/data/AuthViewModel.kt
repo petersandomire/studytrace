@@ -33,68 +33,60 @@ class AuthViewModel : ViewModel() {
     var uiState by mutableStateOf(AuthUiState())
         private set
 
+    fun onNameChange(name: String) { uiState = uiState.copy(name = name, error = null) }
     fun onEmailChange(email: String) { uiState = uiState.copy(email = email, error = null) }
-    fun onPasswordChange(password: String) {uiState=uiState.copy(password=password)}
-    fun onPasswordConfirmationChange(passwordConfirmation: String) {uiState=uiState.copy(passwordConfirmation=passwordConfirmation)}
+    fun onPasswordChange(password: String) { uiState = uiState.copy(password = password, error = null) }
+    fun onPasswordConfirmationChange(passwordConfirmation: String) {
+        uiState = uiState.copy(passwordConfirmation = passwordConfirmation, error = null)
+    }
 
     fun onSignInSubmit(){
         if (uiState.isLoading) return
-        if (emailChecker(uiState.email) != EmailResult.Valid) {
-            uiState = uiState.copy(error = AuthError.WrongCredentials)
-            return
+        val inputError = when {
+            emailChecker(uiState.email) != EmailResult.Valid -> AuthError.InvalidEmail
+            uiState.password.isEmpty() -> AuthError.WrongCredentials
+            else -> null
         }
-        if (uiState.password.isEmpty()) {
-            uiState = uiState.copy(error = AuthError.WrongCredentials)
+        if (inputError != null) {
+            uiState = uiState.copy(error = inputError)
             return
         }
         uiState = uiState.copy(isLoading = true, error = null)
         viewModelScope.launch {
             repository.signIn(uiState.email, uiState.password) { result ->
-            result.onSuccess {
-                uiState = uiState.copy(signInUser = it, isLoading = false)
-            }
-            result.onFailure { e ->
-                val error = (e as? authRepository.AuthException)?.error ?: AuthError.Unknown
-                uiState = uiState.copy(error = error, isLoading = false)
-            }
+                result.onSuccess {
+                    uiState = uiState.copy(signInUser = it, isLoading = false)
+                }
+                result.onFailure { e ->
+                    val error = (e as? authRepository.AuthException)?.error ?: AuthError.Unknown
+                    uiState = uiState.copy(error = error, isLoading = false)
+                }
             }
         }
     }
     fun onSignUpSubmit() {
         if (uiState.isLoading) return
-        val emailRes = emailChecker(uiState.email)
-        if (emailRes != EmailResult.Valid) {
-            when (emailRes) {
-                EmailResult.Empty -> uiState.copy(error = AuthError.WrongCredentials)
-                EmailResult.Invalid -> uiState.copy(error = AuthError.WrongCredentials)
-                EmailResult.Valid -> {uiState.copy(email = uiState.email)}
-            }
-        } else {
-            when (checkPassword(uiState.password)) {
-                PasswordResult.Valid -> {}
-                PasswordResult.Short -> {
-                    uiState = uiState.copy(error = AuthError.WeakPassword); return
+        val passwordResult = checkPassword(uiState.password)
+        val inputError = when {
+            emailChecker(uiState.email) != EmailResult.Valid -> AuthError.InvalidEmail
+            passwordResult == PasswordResult.Empty || passwordResult == PasswordResult.Short -> AuthError.WeakPassword
+            passwordResult == PasswordResult.Invalid -> AuthError.InvalidPassword
+            uiState.password != uiState.passwordConfirmation -> AuthError.PasswordMismatch
+            else -> null
+        }
+        if (inputError != null) {
+            uiState = uiState.copy(error = inputError)
+            return
+        }
+        uiState = uiState.copy(isLoading = true, error = null)
+        viewModelScope.launch {
+            repository.signUp(uiState.email, uiState.password, uiState.name) { result ->
+                result.onSuccess {
+                    uiState = uiState.copy(signInUser = it, isLoading = false)
                 }
-
-                else -> {
-                    uiState = uiState.copy(error = AuthError.WrongCredentials); return
-                }
-            }
-            if (uiState.password != uiState.passwordConfirmation) {
-                uiState = uiState.copy(error = AuthError.PasswordMismatch)
-                return
-            }
-            uiState = uiState.copy(isLoading = true, error = null)
-            viewModelScope.launch {
-                repository.signUp(uiState.email, uiState.password) { result ->
-                    result.onSuccess {
-                        uiState = uiState.copy(signInUser = it, isLoading = false)
-                    }
-                    result.onFailure { e ->
-                        val error = (e as? authRepository.AuthException)?.error ?: AuthError.Unknown
-                        uiState = uiState.copy(error = error, isLoading = false)
-                    }
-
+                result.onFailure { e ->
+                    val error = (e as? authRepository.AuthException)?.error ?: AuthError.Unknown
+                    uiState = uiState.copy(error = error, isLoading = false)
                 }
             }
         }

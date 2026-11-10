@@ -21,38 +21,54 @@
 
 Keep this list short. Each team member should have no more than [one or two] active tasks.
 
-| ID | Task | Implements | Owner | Issue / Branch |
-|----|------|------------|-------|----------------|
-| T-01 | [task] | [e.g., AC-01] | [name] | [e.g., #12, `feature/T-01-save-task`] |
+| ID   | Task                  | Implements | Owner     | Issue / Branch              |
+|------|-----------------------|------------|-----------|-----------------------------|
+| T-07 | Polish UX             | UX-01      | Shreyansh | feature/Main.               |
+| T-08 | Shared Session Code.  | SE-01      | Jiho      | feature/Session             |
+| T-09 | Timer Notification    | TN-01      | Nick      | feature/Timer               |
+| T-10 | Session Workflow      | SE-01      | Peter     | feature/Session             |
+| T-11 | Room-database         | RD-01      | Jiho      | feature/RoomStorage         |
+| T-12 | Session-database      | FB-01      | Shreyansh | feature/SessionStorage      |
 
 ## Next
 
-| ID | Task | Implements | Owner |
-|----|------|------------|-------|
-| T-02 | [task] | [e.g., AC-02] | [name or unassigned] |
+| ID   | Task                 | Implements | Owner      |
+|------|----------------------|------------|------------|
+| T-13 | Photo-Storage        | PH-01      | unassigned |
+| T-14 | CalenderUI           | CAL-01     | unassigned |
+| T-15 | CalenderBackend      | CAL-02     | unassigned |
+| T-16 | CourseSetup- UI      | CS-01      | unassigned |
+| T-17 | CourseSetup- Backend | CS-02      | unassigned |
+| T-18 | CalenderNotification | NT-02      | unassigned |
+| T-19 | Camera Api           | CAM-01     | unassigned |
+
 
 ## Blocked
 
 | ID | Blocked By | What Is Needed, From Whom |
 |----|------------|---------------------------|
-| [T-xx] | [reason] | [e.g., API key from Product Owner] |
+| -  | N/A        | -                         |
 
 ## Milestones
 
 Align these with the project deadlines on Canvas.
 
-| Milestone | Due | Goal | Acceptance Criteria Targeted | Status |
-|-----------|-----|------|------------------------------|--------|
-| M1 | [date] | [e.g., Spec drafted; repository and plan set up] | — | [ ] |
-| M2 | [date] | [e.g., Spec and design complete; app icon; navigation skeleton] | [e.g., none implemented yet] | [ ] |
-| M3 | [date] | [e.g., All must-have criteria implemented] | [e.g., AC-01 to AC-05] | [ ] |
-| M4 | [date] | [e.g., Should-have criteria; testing complete] | [e.g., AC-06 to AC-08] | [ ] |
-| Final | [date] | [e.g., Polished app and demo] | [all must-have and should-have] | [ ] |
+| Milestone | Due   | Goal | Acceptance Criteria Targeted | Status         |
+|-----------|-------|------|------------------------------|----------------|
+| M1 | 10/30 | Foundation & navigation: all screens exist with bottom nav (Home, Courses, Calendar, Profile); real sign in/sign up via Firebase Auth; course add/rename/delete; DB structure for users, courses, sessions; GitLab repo with issue board and MRs| T-01 to T-04                 | [ achieved ]   |
+| M2 | 11/06 | Timer & sessions: timer as a foreground service in the notification bar; sessions tied to a course, saved to Firebase on stop; Room local backup with offline sync; past sessions shown per course; first round of timer/session tests| T-5 to T-8                   | [ In-Progress ] |
+| M3 | 11/20 | Camera & calendar: CameraX photo capture (gallery/skip options) attached to sessions; Firebase Storage with per-user rules; camera permission handling incl. denial; calendar listing sessions by date, so all four tabs are functional | T-9 to T-16                 | [ yet to do]   |
+| M4 | 12/4  | Weekly recap & polish: recap charts of hours by course; optimized recap queries; accessibility pass; error, empty, and loading states; bug fixes, poster, demo prep               | [ yet to do]                 |
+| Final | N/A   | Polished app and full walkthrough demo for finals| | [ yet to do]            |
 
 ## Done
 
 Move tasks here when they are merged. Record AI assistance for each task as required by the CS407 Use of Generative AI Policy; cite AI-assisted code in the code itself using the policy's required format.
 
-| ID | Task | Completed | Merge Request | AI Assistance |
-|----|------|-----------|---------------|---------------|
-| [T-xx] | [task] | [date] | [!number] | [e.g., None; or Gemini in Android Studio, drafted DAO, revised by hand] |
+| ID     | Task             | Completed | Merge Request | AI Assistance                            |
+|--------|------------------|-----------|---------------|------------------------------------------|
+| [T-01] | Auth             | 10/28     | !7,!6         | None                                     |
+| [T-02] | FirebaseSetup    | 10/28     | !10           | None                                     |
+| [T-03] | Navigation Setup | 10/28     | !4            | None                                     |
+| [T-04] | ViewModel        | 10/29     | !13           | Implemented first, used gemini for debug |
+
