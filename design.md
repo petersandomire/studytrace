@@ -65,7 +65,7 @@ flowchart TD
 ```
 
 
-**Wireframes:** [Link to Figma, or images in `docs/wireframes/`]
+**Wireframes:** [StudyTrace wireframes (Figma)](https://www.figma.com/design/MpTo28InDzujArqKkujHaw/Wireframes-Kit---Free-wireframing-Websites-and-SaaS-UI-UX--Community-?node-id=1140-6414)
 
 ### App Icon
 
