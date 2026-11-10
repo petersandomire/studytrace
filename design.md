@@ -26,14 +26,17 @@ flowchart LR
 
 | Screen | Purpose | Acceptance Criteria Supported |
 |--------|---------|-------------------------------|
-| Sign in Screen | If the user have a unique account with a password, the user can sign in to their account. | AC-03 |
-| Sign out Screen | The user can exit their unique account, and their data is saved. | AC-03 |
-| Calendar Screen | The user can see what upcoming assignments/tasks are due 48 hours ahead of time | AC-02 |
-| Course Detail Screen | The user can see specific details about past sessions for a related course. | AC-02, AC-03, AC-04 |
-| CoursesScreen | The user can see all of their courses that contain sessions specific to each course | AC-03 |
-| HomeScreen | The user has multiple ways to enter different screens, start a session, and view their profile. | AC-03 |
-| ProfileScreen | The user can see their specific profile details, such as their username and password. | AC-01, AC-03, AC-04 |
-| SessionScreen | The user can control the timer, choose their class, and see their saved session after the timer ends. | AC-01, AC-02, AC-03, AC-04 |
+| Sign In | Sign in with email and password through Firebase Authentication, or go to Sign Up. | AC-03 |
+| Sign Up | Create an account with a name, email, and password (with strength checks). | AC-03 |
+| Home | See weekly progress, pick a course and launch a focus session, see assignments due and the most recent session, and open the profile. | AC-01, AC-03 |
+| Courses | See all of the user's courses and open one. | AC-03 |
+| Course Detail | See the course's past sessions (newest first, with time studied and date) and start a session for that course. Study plan and grades come later. | AC-01, AC-03, AC-04 (later) |
+| Calendar | See upcoming assignments, exams, and sessions by date (M3). | AC-02 |
+| Profile | See account details (name and email) and sign out. Signing out keeps the user's data saved. | AC-03 |
+| Session Prep | Pick a course, name what the session is for, and choose a length (25/45/60/90 minutes or custom hours and minutes). | AC-01, AC-03 |
+| Active Timer | Count down with a progress ring; pause, resume, or end the session. Back asks before discarding. | AC-01, QR-01 |
+| Photo Trace | Placeholder for capturing a photo of notes or a whiteboard (camera arrives in M3). | M3 photo capture |
+| Session Review | See time studied, planned length, and start time; save or discard. Saving opens the course's detail screen. | AC-01, AC-03 |
 
 **Navigation:**
 
