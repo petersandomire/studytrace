@@ -1,8 +1,5 @@
 package com.cs407.studytrace.ui.screens.session
 
-
-
-
 import android.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -99,17 +96,12 @@ fun SessionScreen(
             )
         }
 
-
         // TODO: Insert the input text fields for a custom duration
 
-
         if (!uiState.timerRunning) {
-
-
             Row(horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()) {
-
 
                 Text(
                     text = "Select session time:",

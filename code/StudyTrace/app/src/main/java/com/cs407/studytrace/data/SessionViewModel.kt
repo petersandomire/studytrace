@@ -1,8 +1,9 @@
 package com.cs407.studytrace.data
-
-
+import androidx.lifecycle.AndroidViewModel
+import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cs407.studytrace.Helpers.TimerNotificationHelper
 import com.cs407.studytrace.ui.placeholderCourses
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -26,18 +27,23 @@ data class SessionState(
     val timerRunning: Boolean = false
 )
 
+class SessionViewModel @JvmOverloads constructor (application: Application, private val dataRepository: StudyTraceData = StudyTraceData(),
+    ) : AndroidViewModel(application) {
 
-class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceData()) : ViewModel() {
+    /* CITE: Gemini suggested using an AndroidVieModel with the Application package to implement
+      the notifications for the timer. It gave me the exact order in which to pass the parameters */
 
+    /* CITE: Google Gemini provided a fix to opening up the timer because the app kept crashing.
+       Gemini provided the @JvmOverloads constructor above */
 
     private val _uiState = MutableStateFlow(SessionState())
 
-
     val uiState = _uiState.asStateFlow()
-
 
     // CITE: Google Gemini suggested using a job for the timer to indicate when the timer needs to safely be reset
     private var timerJob: Job? = null
+
+    private val notificationHelper = TimerNotificationHelper(getApplication())
 
 
     fun loadSessions(courseId: String) {
@@ -45,7 +51,6 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
             _uiState.value = _uiState.value.copy(error = "The courseId was blank while being passed to loadSessions() in SessionViewModel!")
             return
         }
-
 
         try {
             _uiState.value = _uiState.value.copy(isLoading =  true)
@@ -77,7 +82,6 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
             return
         }
 
-
         // CITE: After implementing this on my own and asking Gemini for any potential issues, and Gemini said this check
         // was not necessary because type List<String> is non-nullable
         /*
@@ -85,13 +89,11 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
             _uiState.value = _uiState.value.copy(error = "The photoUrls were null while being passed to addSession() in SessionViewModel!")
         } */
 
-
         try {
             // CITE: Gemini said the sessionId is created with Firebase, so leave this as an empty string
             // I decided to keep createdAt empty for now since we have not used time in our 1st milestone
+
             val newSession = Session("", courseId, userId, title, "", photoUrls)
-
-
             _uiState.value = _uiState.value.copy(isLoading =  true)
             _uiState.value = _uiState.value.copy(error = null)
 
@@ -156,7 +158,6 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
         // Before starting the timer, make sure an existing one is cancelled
         timerJob?.cancel()
 
-
         // Start the timer, set timerRunning equal to true
         // CITE: During MileStone 2, Gemini suggested adding ringSeconds for the Timer Ring
         _uiState.value = _uiState.value.copy(secondsRemaining = totalSeconds, ringSeconds = totalSeconds,
@@ -165,16 +166,27 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
 
         // Use a coroutine on timerJob to consistently change the seconds
         timerJob = viewModelScope.launch {
+            // Use a variable to track when the notification banner should show when the timer starts
+            var secondsPassed = 0
             while (_uiState.value.timerRunning) {
                 // If the total seconds hit zero, break out of the loop
                 if (_uiState.value.secondsRemaining == 0) {
                     _uiState.value = _uiState.value.copy(timerRunning =  false)
+                    notificationHelper.showTimerCompleteNotification()
                     break
                 } else {
-                    // Wait for one second to pass by, then update the time
                     delay(1000L)
                     val newTime = _uiState.value.secondsRemaining - 1
                     _uiState.value = _uiState.value.copy(secondsRemaining = newTime)
+
+                    secondsPassed++
+
+                    // If three seconds have passed by, show a notification banner
+                    if (secondsPassed == 3) {
+                        /* CITE: GEMINI provided this fix in order to show a banner after three seconds
+                           within the this coroutine */
+                        notificationHelper.showNotification(formatTime())
+                    }
                 }
             }
         }
@@ -185,6 +197,8 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
         // CITE: Gemini reminded me to cancel the current job safely before setting timerRunning = false
         timerJob?.cancel()
         _uiState.value = _uiState.value.copy(timerRunning = false)
+        // When the timer is paused, notifications should be off
+        notificationHelper.cancelNotification()
     }
 
 
@@ -192,6 +206,8 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
         timerJob?.cancel()
         // CITE: Google Gemini suggested resetting ringSeconds while working on Milestone 2
         _uiState.value = _uiState.value.copy(secondsRemaining =  0, ringSeconds = 0, timerRunning = false)
+        // When the timer is reset, notifications should be off
+        notificationHelper.cancelNotification()
     }
 
 
