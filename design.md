@@ -26,8 +26,14 @@ flowchart LR
 
 | Screen | Purpose | Acceptance Criteria Supported |
 |--------|---------|-------------------------------|
-| [e.g., Task List] | [What the user does here] | [e.g., AC-01, AC-03] |
-| [e.g., Add Task] | [...] | [e.g., AC-01, AC-02] |
+| Sign in Screen | If the user have a unique account with a password, the user can sign in to their account. | AC-03 |
+| Sign out Screen | The user can exit their unique account, and their data is saved. | AC-03 |
+| Calendar Screen | The user can see what upcoming assignments/tasks are due 48 hours ahead of time | AC-02 |
+| Course Detail Screen | The user can see specific details about past sessions for a related course. | AC-02, AC-03, AC-04 |
+| CoursesScreen | The user can see all of their courses that contain sessions specific to each course | AC-03 |
+| HomeScreen | The user has multiple ways to enter different screens, start a session, and view their profile. | AC-03 |
+| ProfileScreen | The user can see their specific profile details, such as their username and password. | AC-01, AC-03, AC-04 |
+| SessionScreen | The user can control the timer, choose their class, and see their saved session after the timer ends. | AC-01, AC-02, AC-03, AC-04 |
 
 **Navigation:**
 
@@ -64,8 +70,9 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 
 | State Holder (e.g., ViewModel) | UI State It Exposes | Events It Handles |
 |--------------------------------|---------------------|-------------------|
-| [e.g., `TaskListViewModel`] | [e.g., list of tasks, loading flag] | [e.g., task tapped, task deleted] |
-| [e.g., `AddTaskViewModel`] | [e.g., title text, error message] | [e.g., title changed, save tapped] |
+| AuthViewModel | [e.g., list of tasks, loading flag] | [e.g., task tapped, task deleted] |
+| CourseViewModel | [e.g., title text, error message] | [e.g., title changed, save tapped] |
+| SessionViewModel | The current active session with its time, also displays notifications | [e.g., title changed, save tapped] |
 
 ## 4. Storage and Data
 
