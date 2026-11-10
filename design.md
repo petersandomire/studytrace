@@ -41,10 +41,30 @@ flowchart LR
 **Navigation:**
 
 ```mermaid
-flowchart LR
-    A[Task List] --> B[Add Task]
-    B --> A
-    A --> C[Task Detail]
+flowchart TD
+    SignIn["Sign In"] <--> SignUp["Sign Up"]
+    SignIn --> Home
+    SignUp --> Home
+    subgraph Tabs["Bottom navigation"]
+        Home
+        Courses
+        Calendar
+        Profile
+    end
+    Courses --> CourseDetail["Course Detail"]
+    Home --> Prep["Session Prep"]
+    CourseDetail --> Prep
+    Prep --> Active["Active Timer"]
+    Active --> Photo["Photo Trace"]
+    Photo --> Review["Session Review"]
+    Review -->|Save| CourseDetail
+    Active -.->|Discard| Home
+    Photo -.->|Discard| Home
+    Review -.->|Discard| Home
+    Profile -->|Sign out| SignIn
+```
+
+Sign In and Sign Up are removed from the back stack after signing in, so Back on Home exits the app. The bottom bar shows only on the four tabs. Discarding a session returns to wherever it was started (Home or Course Detail).
 ```
 
 **Wireframes:** [Link to Figma, or images in `docs/wireframes/`]
