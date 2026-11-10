@@ -27,7 +27,9 @@ data class Session(
     val createdAt: String = "",
     // Implement as array of files
     // Jiho said this should be a list of the Photo URLs returned by the Firebase Storage
-    val photoUrls: List<String> = emptyList()
+    val photoUrls: List<String> = emptyList(),
+    val lastUpdatedAt: Long = 0,
+    val deleted: Boolean = false
 )
 
 data class Folder(

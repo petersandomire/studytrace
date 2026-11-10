@@ -38,6 +38,7 @@ import com.cs407.studytrace.data.SessionViewModel
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
 import com.cs407.studytrace.ui.components.PlaceholderSection
 import com.cs407.studytrace.ui.placeholderCourseById
+import com.google.firebase.auth.FirebaseAuth
 
 
 /** Placeholder focus session, launched from Home. courseId is null if no course was picked. */
@@ -218,7 +219,21 @@ fun SessionScreen(
 
 
         PlaceholderSection("Photo traces")
-        Button(onClick = onEndSession, modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = {
+                val uid = FirebaseAuth.getInstance().currentUser?.uid
+                if (uid != null) {
+                   sessionViewModel.addSession(
+                        courseId = courseId ?: "no-course",
+                        userId = uid,
+                        title = "$courseCode focus session",
+                        photoUrls = emptyList()
+                    )
+                }
+                onEndSession()
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text("End session")
         }
     }

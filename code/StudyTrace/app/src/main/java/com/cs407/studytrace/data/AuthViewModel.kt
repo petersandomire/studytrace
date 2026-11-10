@@ -91,4 +91,10 @@ class AuthViewModel : ViewModel() {
             }
         }
     }
+    fun signOut() {
+        viewModelScope.launch {
+           repository.signOut()
+            uiState = AuthUiState()
+        }
+    }
 }

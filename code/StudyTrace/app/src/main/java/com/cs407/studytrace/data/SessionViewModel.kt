@@ -1,14 +1,20 @@
 package com.cs407.studytrace.data
 
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cs407.studytrace.ui.placeholderCourses
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 
 data class SessionState(
@@ -27,8 +33,10 @@ data class SessionState(
 )
 
 
-class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceData()) : ViewModel() {
+class SessionViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val dataRepository = SessionRepository(application)
+    private var observeJob :Job? = null
 
     private val _uiState = MutableStateFlow(SessionState())
 
@@ -45,25 +53,22 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
             _uiState.value = _uiState.value.copy(error = "The courseId was blank while being passed to loadSessions() in SessionViewModel!")
             return
         }
+        observeJob?.cancel()
+        _uiState.update { it.copy(isLoading = true, error = null) }
 
-
-        try {
-            _uiState.value = _uiState.value.copy(isLoading =  true)
-            _uiState.value = _uiState.value.copy(error = null)
-
-
-            dataRepository.getSessions(courseId, onComplete = { sessionList ->
-                _uiState.value = _uiState.value.copy(sessions = sessionList, isLoading = false)
-            })
-        } catch (e: Exception) {
-            _uiState.value = _uiState.value.copy(error = e.message, isLoading = false)
+        observeJob = viewModelScope.launch {
+            dataRepository.getSessions(courseId)
+                .catch { e -> _uiState.update { it.copy(error = e.message, isLoading = false) }}
+                .collect { sessions ->
+                    _uiState.update { it.copy(sessions = sessions, isLoading = false) }
+                }
         }
     }
 
 
     fun addSession(courseId: String, userId: String, title: String, photoUrls: List<String>) {
         if (courseId.isBlank()) {
-            _uiState.value = _uiState.value.copy(error = "The userId was blank while being passed to addSession() in SessionViewModel!")
+            _uiState.value = _uiState.value.copy(error = "The courseId was blank while being passed to addSession() in SessionViewModel!")
             return
         }
         if (userId.isBlank()) {
@@ -77,51 +82,32 @@ class SessionViewModel(private val dataRepository: StudyTraceData = StudyTraceDa
             return
         }
 
-
-        // CITE: After implementing this on my own and asking Gemini for any potential issues, and Gemini said this check
-        // was not necessary because type List<String> is non-nullable
-        /*
-        if (photoUrls == null) {
-            _uiState.value = _uiState.value.copy(error = "The photoUrls were null while being passed to addSession() in SessionViewModel!")
-        } */
-
-
-        try {
-            // CITE: Gemini said the sessionId is created with Firebase, so leave this as an empty string
-            // I decided to keep createdAt empty for now since we have not used time in our 1st milestone
-            val newSession = Session("", courseId, userId, title, "", photoUrls)
-
-
-            _uiState.value = _uiState.value.copy(isLoading =  true)
-            _uiState.value = _uiState.value.copy(error = null)
-
-
-            dataRepository.addSession(newSession, onComplete =  { session ->
-                _uiState.value = _uiState.value.copy(sessions = _uiState.value.sessions + session, isLoading = false)
-            })
-        } catch (e: Exception) {
-            _uiState.value = _uiState.value.copy(error = e.message, isLoading =  false)
+        viewModelScope.launch {
+            try{
+                withContext(NonCancellable){
+                    dataRepository.addSession(
+                        courseId = courseId,
+                        userId = userId,
+                        title = title,
+                        photoUrls = photoUrls
+                    )
+                }
+            }catch(e: Exception){
+                _uiState.update { it.copy(error = e.message) }
+            }
         }
     }
 
 
     fun deleteSession(session: Session) {
-        if (session == null) {
-            _uiState.value = _uiState.value.copy(error = "The session was null while being passed to deleteSession() in SessionViewModel!")
-            return
-        }
-
-
-        try {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            _uiState.value = _uiState.value.copy(error = null)
-
-
-            dataRepository.deleteSession(session, onComplete =  {
-                _uiState.value = _uiState.value.copy(sessions = _uiState.value.sessions - session, isLoading = false)
-            })
-        } catch (e: Exception) {
-            _uiState.value = _uiState.value.copy(error = e.message, isLoading = false)
+        viewModelScope.launch {
+            try {
+                withContext(NonCancellable) {
+                    dataRepository.deleteSession(session)
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(error = e.message) }
+            }
         }
     }
 
