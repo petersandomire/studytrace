@@ -93,4 +93,18 @@
     <string name="course_sessions_error">Couldn\'t load sessions.</string>
     <string name="session_row_summary">%1$s session · %2$s</string>
     <string name="session_row_summary_no_date">%1$s session</string>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_sync">Sync with Canvas</string>
+    <string name="calendar_prev_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_nothing_scheduled">Nothing on this day.</string>
+    <string name="calendar_day_items">%1$s, %2$d items</string>
+    <string name="calendar_due_all_day">Due by end of day</string>
+    <string name="calendar_due_at">Due %1$s</string>
+    <string name="calendar_connect_title">Connect Canvas</string>
+    <string name="calendar_connect_body">In Canvas on the web, open Calendar, choose Calendar Feed, then paste the link here.</string>
+    <string name="calendar_connect_hint">Calendar feed link</string>
+    <string name="calendar_connect_action">Connect</string>
+    <string name="calendar_sync_error">Couldn\'t sync with Canvas. Check the link and your connection.</string>
 </resources>

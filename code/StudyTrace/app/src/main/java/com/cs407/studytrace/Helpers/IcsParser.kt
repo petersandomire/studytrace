@@ -119,15 +119,14 @@ class IcsParser {
     }
     private fun toMillis(prop: Prop, defaultZone: ZoneId): Long? = try {
         val value = prop.value.trim()
-        val DATE_TIME = null
         when {
             value.length == 8 ->
                 LocalDate.parse(value, DATE).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
             value.endsWith("Z") ->
-                LocalDateTime.parse(value.dropLast(1), DATE_TIME).toInstant(ZoneOffset.UTC).toEpochMilli()
+                LocalDateTime.parse(value.dropLast(1), TIME).toInstant(ZoneOffset.UTC).toEpochMilli()
             else -> {
                 val zone = prop.params["TZID"]?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: defaultZone
-                LocalDateTime.parse(value, DATE_TIME).atZone(zone).toInstant().toEpochMilli()
+                LocalDateTime.parse(value, TIME).atZone(zone).toInstant().toEpochMilli()
             }
         }
     } catch (_: DateTimeParseException) {

@@ -1,11 +1,12 @@
 package com.cs407.studytrace.data.local.CalenderData
 
+import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
-
+@Dao
 abstract class CalenderEventDao {
 
     @Query("SELECT * FROM calendar_items WHERE userId = :userId ORDER BY startMillis DESC")
