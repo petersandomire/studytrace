@@ -12,7 +12,7 @@ class CanvasSyncWorker(appContext: Context, params: WorkerParameters) : Coroutin
     override suspend fun doWork(): Result {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return Result.success()
         val repository = CalenderRepository.create(applicationContext)
-        if (repository.feedUrl(uid) == null) return Result.success()
+        runCatching { repository.restoreFeedUrl(uid) }.getOrNull() ?: return Result.success()
         return try {
             repository.sync(uid)
             Result.success()

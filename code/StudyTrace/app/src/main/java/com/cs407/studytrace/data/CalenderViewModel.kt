@@ -59,8 +59,14 @@ class CalenderViewModel(application: Application): AndroidViewModel(application)
                 items.sortedBy { it.timeMillis ?: Long.MIN_VALUE }.groupBy { it.date }
             }.collect { grouped -> _uiState.update { it.copy(itemsByDate = grouped) } }
         }
-        val stale = System.currentTimeMillis() - repository.lastSyncedAt(userId) > STALE_AFTER_MILLIS
-        if (repository.feedUrl(userId) != null && stale) refresh()
+        viewModelScope.launch {
+            val url = runCatching { repository.restoreFeedUrl(userId) }.getOrNull()
+            if (url != null) {
+                _uiState.update { it.copy(feedConnected = true) }
+                val stale = System.currentTimeMillis() - repository.lastSyncedAt(userId) > STALE_AFTER_MILLIS
+                if (stale) refresh()
+            }
+        }
     }
 
 
@@ -102,10 +108,10 @@ class CalenderViewModel(application: Application): AndroidViewModel(application)
         private const val STALE_AFTER_MILLIS = 60 * 60 * 1000L   // refresh on open at most once an hour
     }
 
-    // CITE: Claude (Anthropic, Claude Fable 5.2 in Claude Code), Nov 15, 2026, generated these two
-    //// mapping functions (toCalItem for Canvas events and for sessions). It suggested reading
-    //// all-day Canvas dates in UTC so assignments don't show up a day early. I renamed the
-    //// functions and adapted them to our classes
+    // CITE: Claude  generated these two
+    // mapping functions (toCalItem for Canvas events and for sessions). It suggested reading
+    // all-day Canvas dates in UTC so assignments don't show up a day early. I renamed the
+    // functions and adapted them to our classes
     private fun CalendarEventEntity.toCalItem() = CalendarItem(
         id = uid,
         type = type,

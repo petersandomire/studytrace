@@ -36,6 +36,7 @@ import com.cs407.studytrace.ui.screens.session.ActiveSessionScreen
 import com.cs407.studytrace.ui.screens.session.SessionPhotoScreen
 import com.cs407.studytrace.ui.screens.session.SessionPrepScreen
 import com.cs407.studytrace.ui.screens.session.SessionReviewScreen
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun StudyTraceApp() {
@@ -113,7 +114,8 @@ fun StudyTraceApp() {
                     )
                 }
                 composable<CalendarRoute> {
-                    CalendarScreen()
+                    val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+                    CalendarScreen(viewModel = viewModel(key = "calendar-$uid"))
                 }
                 composable<ProfileRoute> {
                     val authViewModel: AuthViewModel = viewModel()
@@ -245,6 +247,8 @@ private fun NavHostController.sessionFlowViewModel(entry: NavBackStackEntry): Se
     val prepEntry = remember(entry) { getBackStackEntry<SessionRoute>() }
     return viewModel(viewModelStoreOwner = prepEntry)
 }
+
+
 
 /** Close the whole session flow (prep screen included) without saving. */
 private fun NavHostController.leaveSession() {
