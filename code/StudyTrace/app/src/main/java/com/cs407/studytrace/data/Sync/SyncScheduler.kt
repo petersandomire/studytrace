@@ -17,7 +17,7 @@ object SyncScheduler {
     private const val SYNC_PERIODIC = "studytrace_sync_periodic"
 
     private val onlineOnly = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-
+    private const val CANVAS_PERIODIC = "studytrace_canvas_periodic"
     fun syncNOW(context: Context) {
     val req = OneTimeWorkRequestBuilder<SyncWorker>().setConstraints(onlineOnly).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.SECONDS).build()
         WorkManager.getInstance(context)
@@ -28,5 +28,12 @@ object SyncScheduler {
         val req = PeriodicWorkRequestBuilder<SyncWorker>(2,TimeUnit.HOURS).setConstraints(onlineOnly).build()
         WorkManager.getInstance(context)
             .enqueueUniquePeriodicWork(SYNC_PERIODIC, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+    fun canvasPeriodic(context: Context) {
+        val request = PeriodicWorkRequestBuilder<CanvasSyncWorker>(6, TimeUnit.HOURS)
+            .setConstraints(onlineOnly)
+            .build()
+        WorkManager.getInstance(context)
+            .enqueueUniquePeriodicWork(CANVAS_PERIODIC, ExistingPeriodicWorkPolicy.KEEP, request)
     }
 }

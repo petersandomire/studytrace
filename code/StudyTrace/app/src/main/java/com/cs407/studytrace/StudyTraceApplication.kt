@@ -8,6 +8,7 @@ class StudyTraceApplication: Application(){
     override  fun onCreate() {
         super.onCreate()
         SyncScheduler.syncPeriodic(this)
+        SyncScheduler.canvasPeriodic(this)
         FirebaseAuth.getInstance().addAuthStateListener{
             auth-> if(auth.currentUser!=null){
                 SyncScheduler.syncNOW(this)

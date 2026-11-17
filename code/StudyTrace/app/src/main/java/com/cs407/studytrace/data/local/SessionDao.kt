@@ -24,6 +24,9 @@ abstract class SessionDao {
     @Query("SELECT * FROM sessions WHERE isSynced = 0")
     abstract suspend fun getUnsyncedSessions(): List<SessionEntity>
 
+    @Query("SELECT * FROM sessions WHERE userId = :userId AND deleted = 0 ORDER BY startedAtMillis DESC")
+    abstract fun getSessionsByUser(userId: String): Flow<List<SessionEntity>>
+
     @Query("UPDATE sessions SET isSynced = 1 WHERE sessionId = :sessionId")
     abstract  suspend fun markAsSynced(sessionId: String)
 
