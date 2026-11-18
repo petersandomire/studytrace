@@ -10,11 +10,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -24,12 +26,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cs407.studytrace.Helpers.TimerNotificationHelper
 import com.cs407.studytrace.R
 import com.cs407.studytrace.data.SessionViewModel
 import com.cs407.studytrace.ui.placeholderCourses
@@ -64,6 +68,12 @@ fun SessionPrepScreen(
         unfocusedIndicatorColor = Color.Transparent,
         disabledIndicatorColor = Color.Transparent,
     )
+
+    val timerWorker: TimerNotificationHelper = TimerNotificationHelper(LocalContext.current)
+
+    var showDndDialog by rememberSaveable { mutableStateOf(false) }
+
+    val context = LocalContext.current
 
     SessionScaffold(
         title = stringResource(R.string.session_prep_title),
@@ -170,10 +180,14 @@ fun SessionPrepScreen(
             onClick = {
                 val courseId = selectedCourseId
                 if (courseId != null && length != null) {
-                    sessionViewModel.startTimer(length.hours, length.minutes)
-                    // startTimer() refuses lengths it can't use, so only move on if the timer started
-                    if (sessionViewModel.uiState.value.timerRunning) {
-                        onStart(courseId, focusText.trim().ifBlank { defaultTitle }, System.currentTimeMillis())
+                    if (timerWorker.hasDndPermission()) {
+                        sessionViewModel.startTimer(length.hours, length.minutes)
+                        // startTimer() refuses lengths it can't use, so only move on if the timer started
+                        if (sessionViewModel.uiState.value.timerRunning) {
+                            onStart(courseId, focusText.trim().ifBlank { defaultTitle }, System.currentTimeMillis())
+                        }
+                    } else {
+                        showDndDialog = true
                     }
                 }
             },
@@ -184,6 +198,34 @@ fun SessionPrepScreen(
                 .height(48.dp),
         ) {
             Text(stringResource(R.string.session_start_button))
+        }
+
+        if (showDndDialog) {
+            AlertDialog(
+                onDismissRequest = {
+                    showDndDialog = false
+                },
+                title =  { Text("Do Not Disturb Access Required") },
+                text = { Text("In order to stay focused while studying, StudyTrace needs to " +
+                        "access the Do Not Disturb policy access in Settings") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            context.startActivity(timerWorker.getDndPermissions())
+                            showDndDialog = false
+                        },
+                        content = { Text("Allow") }
+                    )
+                },
+                dismissButton =  {
+                    TextButton(
+                        onClick = {
+                            showDndDialog = false
+                        },
+                        content = { Text("Don't Allow ") }
+                    )
+                }
+            )
         }
     }
 }
