@@ -51,3 +51,15 @@ fun formatSessionDate(epochMillis: Long, zone: ZoneId = ZoneId.systemDefault()):
     DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
         .withZone(zone)
         .format(Instant.ofEpochMilli(epochMillis))
+
+/** Formats study time for summaries: 12000 -> "3h 20m", 2700 -> "45m", 7200 -> "2h". Under a minute shows "0m". */
+fun formatStudyTime(totalSeconds: Long): String {
+    val totalMinutes = totalSeconds.coerceAtLeast(0L) / 60
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    return when {
+        hours == 0L -> "${minutes}m"
+        minutes == 0L -> "${hours}h"
+        else -> "${hours}h ${minutes}m"
+    }
+}

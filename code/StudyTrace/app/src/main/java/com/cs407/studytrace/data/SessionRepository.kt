@@ -26,6 +26,14 @@ class SessionRepository(
         }
     }
 
+    /** Every saved session for one user across all courses (used by Home and Profile). Also refreshes them from Firestore. */
+    fun getUserSessions(userId: String): Flow<List<Session>> {
+        refreshUserSessionsFromFirestore(userId)
+        return sessionDao.getSessionsByUser(userId).map { entities ->
+            entities.map { it.toSession() }
+        }
+    }
+
     suspend fun saveSession(session: Session): Session {
         val sessionId = if (session.sessionId.isBlank()) {
             UUID.randomUUID().toString()
@@ -83,6 +91,23 @@ class SessionRepository(
             val tombstone = session.copy(deleted = true, lastUpdatedAt = System.currentTimeMillis())
             sessionDao.insertSession(SessionEntity.fromSession(tombstone, isSynced = false))
             SyncScheduler.syncNOW(context)
+        }
+    }
+
+    private fun refreshUserSessionsFromFirestore(userId: String) {
+        if (userId.isBlank()) return
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val snapshot = firestore.collection("Session")
+                    .whereEqualTo("userId", userId)
+                    .get()
+                    .await()
+
+                snapshot.documents
+                    .mapNotNull { it.toObject(Session::class.java) }
+                    .forEach { sessionDao.mergeFromServer(SessionEntity.fromSession(it, isSynced = true)) }
+            } catch (_: Exception) {
+            }
         }
     }
 

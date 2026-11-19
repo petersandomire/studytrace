@@ -103,9 +103,13 @@ fun StudyTraceApp() {
             // ---------------- Main app ----------------
             navigation<MainGraph>(startDestination = HomeRoute) {
                 composable<HomeRoute> {
+                    val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
                     HomeScreen(
                         onStartSession = { courseId -> navController.navigate(SessionRoute(courseId)) },
                         onOpenProfile = { navController.navigateToTab(ProfileRoute) },
+                        onOpenCourse = { courseId -> navController.navigate(CourseDetailRoute(courseId)) },
+                        onOpenCalendar = { navController.navigateToTab(CalendarRoute) },
+                        viewModel = viewModel(key = "dashboard-$uid"),
                     )
                 }
                 composable<CoursesRoute> {
@@ -119,11 +123,15 @@ fun StudyTraceApp() {
                 }
                 composable<ProfileRoute> {
                     val authViewModel: AuthViewModel = viewModel()
+                    val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
                     ProfileScreen(
                         onSignOut = {
                             authViewModel.signOut()
                             navController.signOut()
                         },
+                        onOpenCalendar = { navController.navigateToTab(CalendarRoute) },
+                        // Keyed by user like the Calendar tab, so a saved tab state never shows the last account's profile
+                        viewModel = viewModel(key = "profile-$uid"),
                     )
                 }
 
