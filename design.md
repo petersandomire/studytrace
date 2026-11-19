@@ -28,11 +28,11 @@ flowchart LR
 |--------|---------|-------------------------------|
 | Sign In | Sign in with email and password through Firebase Authentication, or go to Sign Up. | AC-03 |
 | Sign Up | Create an account with a name, email, and password (with strength checks). | AC-03 |
-| Home | See weekly progress, pick a course and launch a focus session, see assignments due and the most recent session, and open the profile. | AC-01, AC-03 |
+| Home | Dashboard: greeting, this week's study time against the weekly goal (progress ring, streak, time per course), pick a course and launch a focus session, assignments and exams due in the next 7 days from Canvas, and the most recent session (opens its course). | AC-01, AC-02, AC-03 |
 | Courses | See all of the user's courses and open one. | AC-03 |
 | Course Detail | See the course's past sessions (newest first, with time studied and date) and start a session for that course. Study plan and grades come later. | AC-01, AC-03, AC-04 (later) |
 | Calendar | See upcoming assignments, exams, and sessions by date (M3). | AC-02 |
-| Profile | See account details (name and email) and sign out. Signing out keeps the user's data saved. | AC-03 |
+| Profile | See account details (name, email, join date) and edit the name; see study totals (this week, all time, sessions, day streak); set the weekly study goal used on Home; see whether Canvas is connected; sign out. Signing out keeps the user's data saved. | AC-03 |
 | Session Prep | Pick a course, name what the session is for, and choose a length (25/45/60/90 minutes or custom hours and minutes). | AC-01, AC-03 |
 | Active Timer | Count down with a progress ring; pause, resume, or end the session. Back asks before discarding. | AC-01, QR-01 |
 | Photo Trace | Placeholder for capturing a photo of notes or a whiteboard (camera arrives in M3). | M3 photo capture |
@@ -94,6 +94,8 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 | AuthViewModel | Manages and authenticates accounts | User sign-in / sign-out |
 | CourseViewModel | Manages courses with their relevant sessions | Saving and associating a coursw with a session |
 | SessionViewModel | Manages session details and time | Sets timer with session, makes sure session persists outside of app  |
+| DashboardViewModel | Home: first name, this week's study time and goal progress, time per course, streak, assignments due soon, most recent session | Recounts when Home reopens |
+| ProfileViewModel | Profile: name, email, join date, weekly goal, study totals, Canvas status, saving state | Edit name, set weekly goal |
 
 ## 4. Storage and Data
 
@@ -102,6 +104,7 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 | Entity | Key Fields | Source | Stored In |
 |--------|------------|--------|-----------|
 | `User` | userId, email, displayName | Sign Up | Firebase Auth |
+| Weekly goal | weeklyGoalHours (1–80, default 10) | Profile | Firestore `users/{uid}/private/profile` + SharedPreferences (offline copy) |
 | `Course` | courseId, userId, courseName, color | User input | Firestore |
 | `Session` | sessionId, courseId, userId, title, durationSeconds, plannedSeconds, startedAtMillis, photoUrls | Timer flow | Firestore + Room (offline copy) |
 | `Folder` | folderId, courseId, folderName | User input (planned) | Firestore |

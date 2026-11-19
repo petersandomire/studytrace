@@ -1,22 +1,379 @@
 package com.cs407.studytrace.ui.screens.profile
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cs407.studytrace.R
+import com.cs407.studytrace.data.ProfileMessage
+import com.cs407.studytrace.data.ProfileState
+import com.cs407.studytrace.data.ProfileViewModel
+import com.cs407.studytrace.data.cleanDisplayName
+import com.cs407.studytrace.data.initials
+import com.cs407.studytrace.data.parseWeeklyGoal
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
-import com.cs407.studytrace.ui.components.PlaceholderSection
+import com.cs407.studytrace.ui.screens.session.SessionSectionLabel
+import com.cs407.studytrace.ui.screens.session.formatStudyTime
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
+// Quick picks shown in the weekly goal dialog
+private val goalPresetHours = listOf(5, 10, 15, 20)
+
+/**
+ * Profile tab (#21): account details with an editable name, study totals,
+ * the weekly study goal used by the Home dashboard, Canvas status, and sign out.
+ */
 @Composable
 fun ProfileScreen(
     onSignOut: () -> Unit,
+    onOpenCalendar: () -> Unit,
+    viewModel: ProfileViewModel = viewModel(),
 ) {
-    PlaceholderScaffold(title = "Profile") {
-        PlaceholderSection("Account info")
-        PlaceholderSection("Weekly goal + settings")
-        OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) {
-            Text("Sign out")
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    var showNameDialog by rememberSaveable { mutableStateOf(false) }
+    var showGoalDialog by rememberSaveable { mutableStateOf(false) }
+
+    LifecycleStartEffect(Unit) {
+        viewModel.refresh()
+        onStopOrDispose { }
+    }
+
+    LaunchedEffect(message) {
+        val current = message ?: return@LaunchedEffect
+        val text = when (current) {
+            ProfileMessage.NameSaved -> R.string.profile_name_saved
+            ProfileMessage.NameNotSaved -> R.string.profile_name_not_saved
+            ProfileMessage.InvalidName -> R.string.profile_name_error
+            ProfileMessage.GoalSaved -> R.string.profile_goal_saved
+            ProfileMessage.InvalidGoal -> R.string.profile_goal_error
+        }
+        snackbarHostState.showSnackbar(context.getString(text))
+        // Cleared after the snackbar closes; clearing it first would restart this effect and cancel the snackbar
+        viewModel.messageShown()
+    }
+
+    PlaceholderScaffold(
+        title = stringResource(R.string.profile_title),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) {
+        AccountCard(state, onEditName = { showNameDialog = true })
+
+        SessionSectionLabel(stringResource(R.string.profile_your_study))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatTile(
+                label = stringResource(R.string.profile_stat_week),
+                value = formatStudyTime(state.weekSeconds),
+                modifier = Modifier.weight(1f),
+            )
+            StatTile(
+                label = stringResource(R.string.profile_stat_all_time),
+                value = formatStudyTime(state.totalSeconds),
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatTile(
+                label = stringResource(R.string.profile_stat_sessions),
+                value = state.totalSessions.toString(),
+                modifier = Modifier.weight(1f),
+            )
+            StatTile(
+                label = stringResource(R.string.profile_stat_streak),
+                value = state.streakDays.toString(),
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        SessionSectionLabel(stringResource(R.string.profile_settings))
+        OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+            ListItem(
+                modifier = Modifier.clickable { showGoalDialog = true },
+                headlineContent = { Text(stringResource(R.string.profile_weekly_goal)) },
+                supportingContent = {
+                    Text(stringResource(R.string.profile_weekly_goal_value, state.profile.weeklyGoalHours))
+                },
+                leadingContent = { Icon(Icons.Outlined.Flag, contentDescription = null) },
+                trailingContent = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+            HorizontalDivider()
+            ListItem(
+                modifier = Modifier.clickable(onClick = onOpenCalendar),
+                headlineContent = { Text(stringResource(R.string.profile_canvas)) },
+                supportingContent = {
+                    Text(
+                        stringResource(
+                            if (state.canvasConnected) R.string.profile_canvas_connected
+                            else R.string.profile_canvas_not_connected
+                        )
+                    )
+                },
+                leadingContent = { Icon(Icons.Outlined.CalendarMonth, contentDescription = null) },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+        }
+
+        OutlinedButton(
+            onClick = onSignOut,
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+        ) {
+            Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(stringResource(R.string.profile_sign_out), modifier = Modifier.padding(start = 8.dp))
         }
     }
+
+    if (showNameDialog) {
+        EditNameDialog(
+            currentName = state.profile.displayName,
+            onSave = { name ->
+                viewModel.updateDisplayName(name)
+                showNameDialog = false
+            },
+            onDismiss = { showNameDialog = false },
+        )
+    }
+
+    if (showGoalDialog) {
+        WeeklyGoalDialog(
+            currentHours = state.profile.weeklyGoalHours,
+            onSave = { hours ->
+                viewModel.updateWeeklyGoal(hours)
+                showGoalDialog = false
+            },
+            onDismiss = { showGoalDialog = false },
+        )
+    }
+}
+
+/** Initials avatar, name, email and join date, with a button to change the name. */
+@Composable
+private fun AccountCard(state: ProfileState, onEditName: () -> Unit) {
+    val profile = state.profile
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(56.dp)
+                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+            ) {
+                Text(
+                    initials(profile.displayName),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    profile.displayName,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontFamily = FontFamily.Serif,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    profile.email,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (profile.memberSinceMillis > 0) {
+                    val joined = DateTimeFormatter.ofPattern("MMMM yyyy")
+                        .withZone(ZoneId.systemDefault())
+                        .format(Instant.ofEpochMilli(profile.memberSinceMillis))
+                    Text(
+                        stringResource(R.string.profile_member_since, joined),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (state.isSavingName) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+            } else {
+                IconButton(onClick = onEditName) {
+                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.profile_edit_name))
+                }
+            }
+        }
+    }
+}
+
+/** A small labeled number, e.g. "This week" / "3h 20m". */
+@Composable
+private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
+    OutlinedCard(modifier = modifier) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Serif)
+        }
+    }
+}
+
+@Composable
+private fun EditNameDialog(currentName: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf(currentName) }
+    val isValid = cleanDisplayName(name) != null
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_name_dialog_title)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.profile_name_hint)) },
+                singleLine = true,
+                isError = !isValid,
+                supportingText = if (!isValid) {
+                    { Text(stringResource(R.string.profile_name_error)) }
+                } else {
+                    null
+                },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Done,
+                ),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(name) }, enabled = isValid) {
+                Text(stringResource(R.string.profile_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.profile_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun WeeklyGoalDialog(currentHours: Int, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var hoursText by rememberSaveable { mutableStateOf(currentHours.toString()) }
+    val hours = parseWeeklyGoal(hoursText)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_goal_dialog_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.profile_goal_dialog_body))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    goalPresetHours.forEach { preset ->
+                        FilterChip(
+                            selected = hours == preset,
+                            onClick = { hoursText = preset.toString() },
+                            label = { Text(stringResource(R.string.profile_goal_preset, preset)) },
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = hoursText,
+                    onValueChange = { newValue ->
+                        if (newValue.length <= 2 && newValue.all { it.isDigit() }) hoursText = newValue
+                    },
+                    label = { Text(stringResource(R.string.profile_goal_hint)) },
+                    singleLine = true,
+                    isError = hours == null,
+                    supportingText = if (hours == null) {
+                        { Text(stringResource(R.string.profile_goal_error)) }
+                    } else {
+                        null
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(hoursText) }, enabled = hours != null) {
+                Text(stringResource(R.string.profile_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.profile_cancel)) }
+        },
+    )
 }
