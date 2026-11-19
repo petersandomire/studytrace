@@ -45,4 +45,5 @@ import kotlinx.serialization.Serializable
     val startedAtMillis: Long,
     val plannedSeconds: Int,
     val studiedSeconds: Int,
+    val photoPath: String? = null,
 )
