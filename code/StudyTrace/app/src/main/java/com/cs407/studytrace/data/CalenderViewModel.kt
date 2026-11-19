@@ -3,8 +3,10 @@ package com.cs407.studytrace.data
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.cs407.studytrace.Helpers.CalendarNotificationHelper
 import com.cs407.studytrace.data.local.CalenderData.CalendarEventEntity
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
+import com.cs407.studytrace.ui.placeholderCourses
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +19,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.concurrent.CancellationException
 import java.time.Instant
+import java.time.format.DateTimeFormatter
 
 data class CalendarItem(
     val id: String,
@@ -44,6 +47,8 @@ class CalenderViewModel(application: Application): AndroidViewModel(application)
     private val userId = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
     private val zone = ZoneId.systemDefault()
 
+    private val calendarWorker = CalendarNotificationHelper(getApplication())
+
     private val _uiState = MutableStateFlow(
         CalenderState(
             feedConnected = repository.feedUrl(userId)!=null,
@@ -56,6 +61,9 @@ class CalenderViewModel(application: Application): AndroidViewModel(application)
             combine(repository.observeEvents(userId), repository.obsereveSessions(userId)) { events, sessions ->
                 val items = events.map { it.toCalItem() } +
                         sessions.filter { it.startedAtMillis > 0 }.map { it.toCalItem() }
+
+                checkUpcomingNotifications(items)
+
                 items.sortedBy { it.timeMillis ?: Long.MIN_VALUE }.groupBy { it.date }
             }.collect { grouped -> _uiState.update { it.copy(itemsByDate = grouped) } }
         }
@@ -103,6 +111,39 @@ class CalenderViewModel(application: Application): AndroidViewModel(application)
                 _uiState.update { it.copy(isSyncing = false, error = e.message ?: "Sync failed") }
             }
         }
+    }
+
+    private fun checkUpcomingNotifications(items: List<CalendarItem>) {
+        // CITE: Gemini helped me implement this method - Nick
+
+        // Get the current time when this method is called
+        val currentTime = System.currentTimeMillis()
+        // This is the total time that should pass until the notification should occur
+        val waitTime = 48 * 60 * 60 * 1000L
+        // This is the exact time that the notification should occur
+        val dueTime = currentTime + waitTime
+
+        // Create the format of the date and time that the notification is scheduled to occur
+        val dateFormat = DateTimeFormatter.ofPattern("MMM d, yyyy")
+        val timeFormat = DateTimeFormatter.ofPattern("h:mm a")
+
+        /* For all calendar items, safely check if the time is not null, within the current time
+         * and time the assignment is due, and either exams or assignments */
+        items.filter { item ->
+            (item.type == CalendarItemType.ASSIGNMENT || item.type == CalendarItemType.EXAM) &&
+                    item.timeMillis != null &&  item.timeMillis in currentTime..dueTime
+        }.forEach { item ->
+            val dateString = item.date.format(dateFormat)
+            val timeString = item.timeMillis?.let {
+                Instant.ofEpochMilli(it).atZone(zone).format(timeFormat)
+            } ?: "11:59 PM"
+
+            calendarWorker.showNotification(
+                date = dateString, time = timeString, assignment = item.title,
+                course = item.courseLabel.ifEmpty { "Course" }
+            )
+        }
+
     }
     companion object {
         private const val STALE_AFTER_MILLIS = 60 * 60 * 1000L   // refresh on open at most once an hour

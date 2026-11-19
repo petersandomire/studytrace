@@ -14,11 +14,17 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 
 data class SessionState(
+    // A list of sessions to be displayed
     val sessions: List<Session> = emptyList(),
+    // Indicates whether the sessions are being loaded or not
     val isLoading: Boolean = false,
+    // Stores error messages if any occur
     val error: String? = null,
+    // Number of seconds remaining on the timer
     val secondsRemaining: Int = 0,
+    // CITE: In Milestone 2, Gemini suggested adding a field for the duration of the timer ring
     val ringSeconds: Int = 0,
+    // Indicates whether the timer is running or not
     val timerRunning: Boolean = false
 )
 
@@ -28,9 +34,10 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
     private val _uiState = MutableStateFlow(SessionState())
     val uiState = _uiState.asStateFlow()
 
+    // CITE Google Gemini suggested using a timerJob to indicate when the timer needs to be safely reset
     private var timerJob: Job? = null
 
-    private val timerWorker: TimerNotificationHelper = TimerNotificationHelper(application)
+    private val timerWorker: TimerNotificationHelper = TimerNotificationHelper(getApplication())
 
     init {
         viewModelScope.launch {
@@ -66,6 +73,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
 
         viewModelScope.launch {
+            // CITE: After implementing this on my own and asking Gemini for any potential issue
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
                 val newSession = Session(
@@ -116,8 +124,12 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
             return
         }
 
+        /* CITE: Gemini suggested converting the minutes and the hours into total seconds so that
+         * it is much easier to convert the seconds into minutes, hours, and seconds while
+         * displaying the timer. */
         val totalSeconds = (hours * 60 * 60) + (minutes * 60)
 
+        // Before starting the timer, make sure the existing worker is cancelled
         timerJob?.cancel()
 
         _uiState.value = _uiState.value.copy(
@@ -134,23 +146,36 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
     private fun runCountdown() {
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
+            // Use a variable to track when the notification banner should show when the timer starts
+            var secondsPassed = 0
             while (_uiState.value.timerRunning) {
                 if (_uiState.value.secondsRemaining == 0) {
                     _uiState.value = _uiState.value.copy(timerRunning = false)
+                    timerWorker.showTimerCompleteNotification()
                     timerWorker.turnOffDnd()
                     break
                 } else {
                     delay(1000L)
                     val newTime = _uiState.value.secondsRemaining - 1
                     _uiState.value = _uiState.value.copy(secondsRemaining = newTime)
+                    secondsPassed++
+
+                    // If three seconds have passed by, show a notification banner
+                    if (secondsPassed == 3) {
+                        /* CITE: Gemini provided this fix in order to show a banner after three
+                         * seconds within this coroutine */
+                        timerWorker.showNotification(formatTime())
+                    }
                 }
             }
         }
     }
 
     fun pauseTimer() {
+        // CITE: Gemini reminded Nick to cancel the current job safely
         timerJob?.cancel()
         timerWorker.turnOffDnd()
+        timerWorker.cancelNotification()
         _uiState.value = _uiState.value.copy(timerRunning = false)
     }
 
@@ -165,6 +190,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
     fun resetTimer() {
         timerJob?.cancel()
         timerWorker.turnOffDnd()
+        timerWorker.cancelNotification()
         _uiState.value = _uiState.value.copy(secondsRemaining = 0, ringSeconds = 0, timerRunning = false)
     }
 
@@ -174,6 +200,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         val minutes = (currentTime % 3600) / 60
         val seconds = (currentTime % 3600) % 60
 
+        // CITE: Gemini gave Nick the time formatting string to display
         return if (hours == 0) {
             String.format("%02d:%02d", minutes, seconds)
         } else {
@@ -182,6 +209,8 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun updateRingPreviewTime(hours: Int, minutes: Int) {
+        /* CITE: Gemini suggested implementing a new method in SessionViewModel to update the time
+         * on the timer ring when the user enters in the values - Nick */
         if (!_uiState.value.timerRunning) {
             if ((hours < 0 || hours >= 24) || (minutes < 0 || minutes >= 60)) {
                 val totalSeconds = 0
