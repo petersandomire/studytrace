@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.cs407.studytrace.R
+import android.provider.Settings
 
 /**
  * This is a notification helper that manages the notifications for our StudyFetch App
@@ -120,8 +121,36 @@ class TimerNotificationHelper(private val context: Context) {
     }
 
     /* CITE: Gemini suggested adding a function that cancels the notification when
-             the timer hits 0 */
+       the timer hits 0 */
     fun cancelNotification() {
         notificationHelper.cancel(NOTIFICATION_ID)
+    }
+
+    fun hasDndPermission(): Boolean {
+        /* CITE: In order to allow notifications to be enabled/disabled in a running session,
+         * Gemini suggested implementing the following method. */
+        // Check if StudyTrace has permission to manipulate notifications
+        return notificationHelper.isNotificationPolicyAccessGranted
+    }
+
+    fun getDndPermissions(): Intent {
+        // CITE: Gemini gave me this line to know which action to return
+        return Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+    }
+
+    fun turnOnDnd() {
+        //  If the permissions for do not disturb are granted, then let the method execute
+        if (hasDndPermission()) {
+            // CITE: Gemini gave me the following filter to silent ALL notifications
+            notificationHelper.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+        }
+    }
+
+    fun turnOffDnd() {
+        // If the permissions for do not disturb are granted, then let this method execute
+        if (hasDndPermission()) {
+            // CITE: Gemini provided the following filter to restore original notification configurations
+            notificationHelper.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+        }
     }
 }

@@ -5,11 +5,17 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.cs407.studytrace.data.local.CalenderData.CalendarEventEntity
+import com.cs407.studytrace.data.local.CalenderData.CalenderEventDao
 
-@Database(entities = [SessionEntity::class], version = 2, exportSchema = false)
+@Database(entities = [SessionEntity::class, CalendarEventEntity::class],
+    version = 3,
+    exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun sessionDao(): SessionDao
+    abstract fun calenderEventDao(): CalenderEventDao
+
 
     companion object {
         @Volatile

@@ -3,6 +3,7 @@ package com.cs407.studytrace.data
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.cs407.studytrace.Helpers.TimerNotificationHelper
 import com.cs407.studytrace.data.local.AppDatabase
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.Job
@@ -28,6 +29,8 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
     val uiState = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
+
+    private val timerWorker: TimerNotificationHelper = TimerNotificationHelper(application)
 
     init {
         viewModelScope.launch {
@@ -124,6 +127,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
             error = null
         )
 
+        timerWorker.turnOnDnd()
         runCountdown()
     }
 
@@ -133,6 +137,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
             while (_uiState.value.timerRunning) {
                 if (_uiState.value.secondsRemaining == 0) {
                     _uiState.value = _uiState.value.copy(timerRunning = false)
+                    timerWorker.turnOffDnd()
                     break
                 } else {
                     delay(1000L)
@@ -145,6 +150,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
 
     fun pauseTimer() {
         timerJob?.cancel()
+        timerWorker.turnOffDnd()
         _uiState.value = _uiState.value.copy(timerRunning = false)
     }
 
@@ -152,11 +158,13 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         val state = _uiState.value
         if (state.timerRunning || state.secondsRemaining <= 0) return
         _uiState.value = state.copy(timerRunning = true, error = null)
+        timerWorker.turnOnDnd()
         runCountdown()
     }
 
     fun resetTimer() {
         timerJob?.cancel()
+        timerWorker.turnOffDnd()
         _uiState.value = _uiState.value.copy(secondsRemaining = 0, ringSeconds = 0, timerRunning = false)
     }
 
@@ -238,5 +246,12 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
                 )
             }
         }
+    }
+
+    override fun onCleared() {
+        /* CITE: Gemini also suggested implementing on onCleared() method when the SessionViewModel
+         * is destroyed */
+        super.onCleared()
+        timerWorker.turnOffDnd()
     }
 }
