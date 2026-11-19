@@ -205,6 +205,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         startedAtMillis: Long,
         plannedSeconds: Int,
         studiedSeconds: Int,
+        photoUrls: List<String> = emptyList(),
         onSaved: (Session) -> Unit
     ) {
         if (courseId.isBlank()) {
@@ -225,7 +226,8 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
             createdAt = Instant.now().toString(),
             startedAtMillis = startedAtMillis,
             durationSeconds = studiedSeconds.toLong(),
-            plannedSeconds = plannedSeconds.toLong()
+            plannedSeconds = plannedSeconds.toLong(),
+            photoUrls = photoUrls
         )
 
         _uiState.value = _uiState.value.copy(isLoading = true, error = null)

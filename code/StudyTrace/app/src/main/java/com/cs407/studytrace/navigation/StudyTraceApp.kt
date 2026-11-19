@@ -176,7 +176,7 @@ fun StudyTraceApp() {
                 composable<SessionPhotoRoute> { entry ->
                     val route = entry.toRoute<SessionPhotoRoute>()
                     SessionPhotoScreen(
-                        onContinue = {
+                        onContinue = { photoPath ->
                             navController.navigate(
                                 SessionReviewRoute(
                                     route.courseId,
@@ -184,6 +184,7 @@ fun StudyTraceApp() {
                                     route.startedAtMillis,
                                     route.plannedSeconds,
                                     route.studiedSeconds,
+                                    photoPath = photoPath,
                                 )
                             )
                         },
@@ -198,6 +199,7 @@ fun StudyTraceApp() {
                         startedAtMillis = route.startedAtMillis,
                         plannedSeconds = route.plannedSeconds,
                         studiedSeconds = route.studiedSeconds,
+                        photoPath = route.photoPath,
                         onSaved = { navController.finishSession(route.courseId) },
                         onBack = { navController.popBackStack() },
                         onDiscard = { navController.leaveSession() },

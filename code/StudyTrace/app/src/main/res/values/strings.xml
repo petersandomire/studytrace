@@ -67,7 +67,12 @@
     <string name="session_photo_subtitle">Snap a photo of your notes or whiteboard so you remember what you covered.</string>
     <string name="session_photo_placeholder">Camera coming in Milestone 3</string>
     <string name="session_take_photo">Take photo</string>
+    <string name="session_retake_photo">Retake photo</string>
     <string name="session_continue_review">Continue to review</string>
+    <string name="camera_permission_needed">Camera permission needed</string>
+    <string name="camera_permission_rationale">Camera permission is required to capture photos of your study notes.</string>
+    <string name="camera_permission_grant">Grant permission</string>
+    <string name="camera_open_settings">Open settings</string>
 
     <string name="session_review_title">Review session</string>
     <string name="session_review_eyebrow">Session complete</string>
