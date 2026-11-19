@@ -21,7 +21,7 @@ class TimerNotificationHelper(private val context: Context) {
     /* Make a new companion object containing a unique channel id, channel name, channel description,
        and notification id. */
     companion object {
-        const val CHANNEL_ID = "study_fetch_timer_channel_v2"
+        const val CHANNEL_ID = "study_fetch_timer_channel_v3"
 
         const val CHANNEL_NAME = "Timer notification"
 
@@ -72,6 +72,8 @@ class TimerNotificationHelper(private val context: Context) {
             .setContentTitle("Study Session Time Active")
             .setContentText("Study Time Remaining: $currentTime")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            // CITE: Gemini gave me this flag to allow the first notification after 3 seconds to pop up
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
             // CITE: Gemini gave me this flag to allow notifications to pop up in background
@@ -107,6 +109,8 @@ class TimerNotificationHelper(private val context: Context) {
             .setContentTitle("Study Session Time is Up!")
             .setContentText("Session Complete!")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            // CITE: Gemini gave me this flag to allow the first notification after 3 seconds to pop up
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOnlyAlertOnce(true)
             .setContentIntent(pendingIntent)
             // CITE: Gemini gave me this flag to allow notifications to pop up in background
@@ -142,7 +146,7 @@ class TimerNotificationHelper(private val context: Context) {
         //  If the permissions for do not disturb are granted, then let the method execute
         if (hasDndPermission()) {
             // CITE: Gemini gave me the following filter to silent ALL notifications
-            notificationHelper.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+            notificationHelper.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
         }
     }
 
