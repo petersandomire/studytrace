@@ -69,17 +69,17 @@ Move tasks here when they are merged. Record AI assistance for each task as requ
 | [T-04] | ViewModel                              | 10/29     | !13           | Implemented first, used gemini for debug |
 | [T-07] | Polish UX                              | 11/19     | -             | [owner to fill in]                       |
 | [T-08] | Shared Session Code                    | 11/10     | !26           | Gemini to review the Session model and suggest the timer fields; cited in the code                     |
-| [T-09] | Timer Notification                     | 11/10     | !22, !23      | [owner to fill in]                       |
+| [T-09] | Timer Notification                     | 11/10     | !22, !23      | Gemini used for debugging and implementation suggestions all code                      |
 | [T-10] | Session Workflow                       | 11/10     | !24           | None                                     |
 | [T-11] | Room-database                          | 11/10     | !26           | Gemini used for the Room entity, DAO, and repository setup                      |
 | [T-12] | Session-database                       | 11/10     | !29           | [owner to fill in]                       |
-| [T-18] | Timer with time selection              | 11/10     | !22           | [owner to fill in]                       |
+| [T-18] | Timer with time selection              | 11/10     | !22           | Gemini used for the debugging and timer implementation suggestions for all code.                       |
 | [T-21] | Screen 1 - Profile                     | 11/19     | !36, !45      | None                                     |
 | [T-22] | Screen 2 - Dashboard                   | 11/19     | !36, !45      | None                                     |
-| [T-23] | Calendar notifications                 | 11/19     | !38           | [owner to fill in]                       |
-| [T-24] | Notification blocker during sessions   | 11/19     | !35, !38      | [owner to fill in]                       |
+| [T-23] | Calendar notifications                 | 11/19     | !38           | Gemini used for debugging and implementation sugggestions for all code                       |
+| [T-24] | Notification blocker during sessions   | 11/19     | !35, !38      | Gemini used for debugging and implementation suggestions for all code                       |
 | [T-26] | Screen 5 - Calendar                    | 11/19     | !34, !44      | [owner to fill in]                       |
 | [T-27] | CameraX                                | 11/19     | !37           | [owner to fill in]                       |
 | [T-28] | Storage for photos (on device)         | 11/19     | !37           | [owner to fill in]                       |
-| [T-30] | Fix timer notifications                | 11/19     | !38           | [owner to fill in]                       |
+| [T-30] | Fix timer notifications                | 11/19     | !38           | Gemini used for debugging and implementation suggestions for timer                      |
 | [T-31] | Canvas sync worker                     | 11/19     | !34           | [owner to fill in]                       |
