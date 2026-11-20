@@ -2,6 +2,7 @@ package com.cs407.studytrace.data
 
 import com.cs407.studytrace.data.local.CalenderData.CalendarEventEntity
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
+import com.cs407.studytrace.data.model.Session
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate

@@ -4,6 +4,10 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.cs407.studytrace.data.local.AppDatabase
+import com.cs407.studytrace.data.repository.CalenderRepository
+import com.cs407.studytrace.data.repository.ProfileRepository
+import com.cs407.studytrace.data.repository.SessionRepository
+import com.cs407.studytrace.data.repository.UserProfile
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
