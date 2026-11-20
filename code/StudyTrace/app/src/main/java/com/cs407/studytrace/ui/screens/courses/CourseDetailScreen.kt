@@ -25,8 +25,8 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cs407.studytrace.R
-import com.cs407.studytrace.data.Session
-import com.cs407.studytrace.data.SessionViewModel
+import com.cs407.studytrace.data.model.Session
+import com.cs407.studytrace.data.viewModel.SessionViewModel
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
 import com.cs407.studytrace.ui.components.PlaceholderSection
 import com.cs407.studytrace.ui.placeholderCourseById

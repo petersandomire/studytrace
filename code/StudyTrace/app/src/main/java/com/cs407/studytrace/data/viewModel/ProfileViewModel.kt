@@ -1,13 +1,19 @@
-package com.cs407.studytrace.data
+package com.cs407.studytrace.data.viewModel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.cs407.studytrace.Helpers.cleanDisplayName
 import com.cs407.studytrace.data.local.AppDatabase
+import com.cs407.studytrace.Helpers.parseWeeklyGoal
 import com.cs407.studytrace.data.repository.CalenderRepository
 import com.cs407.studytrace.data.repository.ProfileRepository
 import com.cs407.studytrace.data.repository.SessionRepository
 import com.cs407.studytrace.data.repository.UserProfile
+import com.cs407.studytrace.Helpers.sessionsInWeek
+import com.cs407.studytrace.Helpers.startOfWeek
+import com.cs407.studytrace.Helpers.studyStreakDays
+import com.cs407.studytrace.Helpers.totalStudySeconds
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

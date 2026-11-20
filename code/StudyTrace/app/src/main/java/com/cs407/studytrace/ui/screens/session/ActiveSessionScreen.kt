@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cs407.studytrace.R
-import com.cs407.studytrace.data.SessionViewModel
+import com.cs407.studytrace.data.viewModel.SessionViewModel
 import com.cs407.studytrace.ui.placeholderCourseById
 
 /**

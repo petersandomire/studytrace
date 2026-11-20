@@ -1,13 +1,15 @@
-package com.cs407.studytrace.data
+package com.cs407.studytrace.data.repository
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.cs407.studytrace.Helpers.CanvasEventMapper
-import com.cs407.studytrace.Helpers.IcsParser
+import com.cs407.studytrace.Helpers.ical.CanvasEventMapper
+import com.cs407.studytrace.Helpers.ical.IcsParser
 import com.cs407.studytrace.data.local.AppDatabase
 import com.cs407.studytrace.data.local.CalenderData.CalendarEventEntity
 import com.cs407.studytrace.data.local.CalenderData.CalenderEventDao
 import com.cs407.studytrace.data.local.SessionDao
+import com.cs407.studytrace.data.model.Session
+import com.cs407.studytrace.data.remote.CanvasFeed
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

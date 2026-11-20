@@ -1,4 +1,4 @@
-package com.cs407.studytrace.data
+package com.cs407.studytrace.data.viewModel
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

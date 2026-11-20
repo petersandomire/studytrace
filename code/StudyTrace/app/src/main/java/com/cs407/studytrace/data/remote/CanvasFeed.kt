@@ -1,4 +1,4 @@
-package com.cs407.studytrace.data
+package com.cs407.studytrace.data.remote
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

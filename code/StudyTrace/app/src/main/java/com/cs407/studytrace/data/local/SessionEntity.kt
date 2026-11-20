@@ -3,7 +3,7 @@ package com.cs407.studytrace.data.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
-import com.cs407.studytrace.data.Session
+import com.cs407.studytrace.data.model.Session
 
 @Entity(tableName = "sessions")
 data class SessionEntity(

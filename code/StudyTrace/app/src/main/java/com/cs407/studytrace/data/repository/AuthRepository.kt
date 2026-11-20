@@ -1,7 +1,7 @@
-package com.cs407.studytrace.Helpers
+package com.cs407.studytrace.data.repository
 
+import com.cs407.studytrace.Helpers.AuthenticatedUser
 import com.google.firebase.FirebaseTooManyRequestsException
-import com.google.firebase.auth.AuthResult
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException

@@ -1,4 +1,4 @@
-package com.cs407.studytrace.data
+package com.cs407.studytrace.data.repository
 
 import com.cs407.studytrace.data.local.SessionDao
 import com.cs407.studytrace.data.local.SessionEntity
@@ -13,6 +13,7 @@ import java.util.UUID
 import kotlinx.coroutines.withTimeout
 import android.content.Context
 import com.cs407.studytrace.data.Sync.SyncScheduler
+import com.cs407.studytrace.data.model.Session
 import com.google.firebase.auth.FirebaseAuth
 class SessionRepository(
     private val sessionDao: SessionDao,

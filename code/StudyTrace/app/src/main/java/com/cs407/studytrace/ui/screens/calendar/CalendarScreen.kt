@@ -61,8 +61,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.cs407.studytrace.data.CalendarItem
-import com.cs407.studytrace.data.CalenderViewModel
+import com.cs407.studytrace.data.viewModel.CalendarItem
+import com.cs407.studytrace.data.viewModel.CalenderViewModel
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
 import com.cs407.studytrace.ui.screens.session.formatClock
 

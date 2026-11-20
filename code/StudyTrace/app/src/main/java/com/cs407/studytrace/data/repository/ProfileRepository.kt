@@ -1,9 +1,9 @@
-package com.cs407.studytrace.data
+package com.cs407.studytrace.data.repository
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.cs407.studytrace.Helpers.ChangeNameRes
-import com.cs407.studytrace.Helpers.authRepository
+import com.cs407.studytrace.Helpers.DEFAULT_WEEKLY_GOAL_HOURS
+import com.cs407.studytrace.Helpers.MAX_WEEKLY_GOAL_HOURS
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions

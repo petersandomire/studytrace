@@ -1,4 +1,4 @@
-package com.cs407.studytrace.data
+package com.cs407.studytrace.data.model
 
 import com.google.firebase.firestore.FirebaseFirestore
 
