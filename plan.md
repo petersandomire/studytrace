@@ -21,23 +21,23 @@
 
 Keep this list short. Each team member should have no more than [one or two] active tasks.
 
-| ID   | Task                  | Implements | Owner     | Issue / Branch              |
-|------|-----------------------|------------|-----------|-----------------------------|
-| T-37 | Update all .md files            | DOC-01      | Nick | feature/main             |
-| T-29 | Session Sharing  | SS-01     | Shreyansh      | feature/session            |
-| T-25 | Screen 3 - Courses    | UX-02      | Peter      | feature/21-22-profile-dashboard               |
-| T-20 | Complete testing.md      | DOC-02     | everyone           | freature/main
+| ID   | Task                 | Implements | Owner     | Issue / Branch |
+|------|----------------------|------------|-----------|----------------|
+| T-20 | Complete TESTING.md  | DOC-02     | Everyone  | #20            |
+| T-25 | Screen 3 - Courses   | UX-02      | Peter     | #25            |
+| T-29 | Session Sharing      | SS-01      | Shreyansh | #29            |
+| T-37 | Update all .md files | DOC-01     | Nick      | #37            |
 
 ## Next
 
-| ID   | Task                 | Implements | Owner      |
-|------|----------------------|------------|------------|
-| T-37 | Implement DND API (M4)        | NT-03      | unassigned |
-| T-33 | Optimized Recap Queries (M4)          | RD-01     | unassigned |
-| T-32 | Recap charts of hours by course (M4)      | UX-02     | unassigned |
-| T-34 | Implement Accessibility Requirements (M4)      | AR-01     | unassigned |
-| T-35 | Implement/polish error, empty and loading states (M4) | EP-01      | everyone |
-
+| ID   | Task                                                  | Implements | Owner      |
+|------|-------------------------------------------------------|------------|------------|
+| T-32 | Recap charts of hours by course (M4)                  | UX-02      | unassigned |
+| T-33 | Optimized Recap Queries (M4)                          | RD-01      | unassigned |
+| T-34 | Implement Accessibility Requirements (M4)             | AR-01      | unassigned |
+| T-35 | Implement/polish error, empty and loading states (M4) | EP-01      | everyone   |
+| T-36 | Implement DND API (M4)                                | NT-03      | unassigned |
+| T-38 | Course Hub Finished (M4)                              | CS-01      | unassigned |
 
 ## Blocked
 
@@ -49,22 +49,37 @@ Keep this list short. Each team member should have no more than [one or two] act
 
 Align these with the project deadlines on Canvas.
 
-| Milestone | Due   | Goal | Acceptance Criteria Targeted | Status         |
-|-----------|-------|------|------------------------------|----------------|
-| M1 | 10/30 | Foundation & navigation: all screens exist with bottom nav (Home, Courses, Calendar, Profile); real sign in/sign up via Firebase Auth; course add/rename/delete; DB structure for users, courses, sessions; GitLab repo with issue board and MRs| T-01 to T-04                 | achieved   |
-| M2 | 11/06 | Timer & sessions: timer as a foreground service in the notification bar; sessions tied to a course, saved to Firebase on stop; Room local backup with offline sync; past sessions shown per course; first round of timer/session tests| T-5 to T-8                   | achieved |
-| M3 | 11/20 | Camera & calendar: CameraX photo capture (gallery/skip options) attached to sessions; Firebase Storage with per-user rules; camera permission handling incl. denial; calendar listing sessions by date, so all four tabs are functional | T-9 to T-16                 | achieved   |
-| M4 | 12/4  | Weekly recap & polish: recap charts of hours by course; optimized recap queries; accessibility pass; error, empty, and loading states; bug fixes, poster, demo prep               | [ yet to do]                 |
-| Final | N/A   | Polished app and full walkthrough demo for finals| | [ yet to do]            |
+| Milestone | Due   | Goal | Acceptance Criteria Targeted | Status |
+|-----------|-------|------|------------------------------|--------|
+| M1 | 10/30 | Foundation & navigation: all screens exist with bottom nav (Home, Courses, Calendar, Profile); real sign in/sign up via Firebase Auth; course add/rename/delete; DB structure for users, courses, sessions; GitLab repo with issue board and MRs | T-01 to T-04 | Achieved |
+| M2 | 11/06 | Timer & sessions: timer as a foreground service in the notification bar; sessions tied to a course, saved to Firebase on stop; Room local backup with offline sync; past sessions shown per course; first round of timer/session tests | T-07 to T-12 | Achieved, except the timer still runs in the ViewModel rather than a foreground service |
+| M3 | 11/20 | Camera & calendar: CameraX photo capture (gallery/skip options) attached to sessions; Firebase Storage with per-user rules; camera permission handling incl. denial; calendar listing sessions by date, so all four tabs are functional | T-21 to T-31 | Achieved, except gallery picking and Firebase Storage (photos are saved on the device for now) |
+| M4 | 12/4 | Weekly recap & polish: recap charts of hours by course; optimized recap queries; accessibility pass; error, empty, and loading states; bug fixes, poster, demo prep | T-32 to T-38 | Not started |
+| Final | N/A | Polished app and full walkthrough demo for finals | | Not started |
 
 ## Done
 
 Move tasks here when they are merged. Record AI assistance for each task as required by the CS407 Use of Generative AI Policy; cite AI-assisted code in the code itself using the policy's required format.
 
-| ID     | Task             | Completed | Merge Request | AI Assistance                            |
-|--------|------------------|-----------|---------------|------------------------------------------|
-| [T-01] | Auth             | 10/28     | !7,!6         | None                                     |
-| [T-02] | FirebaseSetup    | 10/28     | !10           | None                                     |
-| [T-03] | Navigation Setup | 10/28     | !4            | None                                     |
-| [T-04] | ViewModel        | 10/29     | !13           | Implemented first, used gemini for debug |
-
+| ID     | Task                                   | Completed | Merge Request | AI Assistance                            |
+|--------|----------------------------------------|-----------|---------------|------------------------------------------|
+| [T-01] | Auth                                   | 10/28     | !7,!6         | None                                     |
+| [T-02] | FirebaseSetup                          | 10/28     | !10           | None                                     |
+| [T-03] | Navigation Setup                       | 10/28     | !4            | None                                     |
+| [T-04] | ViewModel                              | 10/29     | !13           | Implemented first, used gemini for debug |
+| [T-07] | Polish UX                              | 11/19     | -             | [owner to fill in]                       |
+| [T-08] | Shared Session Code                    | 11/10     | !26           | [owner to fill in]                       |
+| [T-09] | Timer Notification                     | 11/10     | !22, !23      | [owner to fill in]                       |
+| [T-10] | Session Workflow                       | 11/10     | !24           | None                                     |
+| [T-11] | Room-database                          | 11/10     | !26           | [owner to fill in]                       |
+| [T-12] | Session-database                       | 11/10     | !29           | [owner to fill in]                       |
+| [T-18] | Timer with time selection              | 11/10     | !22           | [owner to fill in]                       |
+| [T-21] | Screen 1 - Profile                     | 11/19     | !36, !45      | None                                     |
+| [T-22] | Screen 2 - Dashboard                   | 11/19     | !36, !45      | None                                     |
+| [T-23] | Calendar notifications                 | 11/19     | !38           | [owner to fill in]                       |
+| [T-24] | Notification blocker during sessions   | 11/19     | !35, !38      | [owner to fill in]                       |
+| [T-26] | Screen 5 - Calendar                    | 11/19     | !34, !44      | [owner to fill in]                       |
+| [T-27] | CameraX                                | 11/19     | !37           | [owner to fill in]                       |
+| [T-28] | Storage for photos (on device)         | 11/19     | !37           | [owner to fill in]                       |
+| [T-30] | Fix timer notifications                | 11/19     | !38           | [owner to fill in]                       |
+| [T-31] | Canvas sync worker                     | 11/19     | !34           | [owner to fill in]                       |
