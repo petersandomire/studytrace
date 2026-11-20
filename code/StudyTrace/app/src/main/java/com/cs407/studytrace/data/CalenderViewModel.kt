@@ -21,6 +21,7 @@ import java.util.concurrent.CancellationException
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 
+// One thing shown on a calendar day: a Canvas event or a study session.
 data class CalendarItem(
     val id: String,
     val type: CalendarItemType,
@@ -32,6 +33,7 @@ data class CalendarItem(
     val url: String = "",
 )
 
+// Everything the calendar screen draws, in one immutable state object.
 data class CalenderState(
     val visibleMonth: YearMonth = YearMonth.now(),
     val selectedDate: LocalDate = LocalDate.now(),
@@ -56,16 +58,19 @@ class CalenderViewModel(application: Application): AndroidViewModel(application)
         )
     )
     val uiState = _uiState.asStateFlow()
+
+    // Merges Canvas events and sessions into one day-indexed map that the screen observes.
     init {
         viewModelScope.launch {
             combine(repository.observeEvents(userId), repository.obsereveSessions(userId)) { events, sessions ->
-                val items = events.map { it.toCalItem() } +
-                        sessions.filter { it.startedAtMillis > 0 }.map { it.toCalItem() }
-
+                val items = events.map { it.toCalItem() } + sessions.filter { it.startedAtMillis > 0 }.map { it.toCalItem() }
                 checkUpcomingNotifications(items)
 
                 items.sortedBy { it.timeMillis ?: Long.MIN_VALUE }.groupBy { it.date }
-            }.collect { grouped -> _uiState.update { it.copy(itemsByDate = grouped) } }
+            }.collect {
+                grouped -> _uiState.update { it.copy(itemsByDate = grouped)
+                }
+            }
         }
         viewModelScope.launch {
             val url = runCatching { repository.restoreFeedUrl(userId) }.getOrNull()

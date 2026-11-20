@@ -20,7 +20,7 @@ abstract class CalenderEventDao {
     @Query("DELETE FROM calendar_items WHERE userId = :userId AND startMillis >= :fromMillis")
     abstract suspend fun deleteEvent(userId: String, fromMillis: Long)
 
-
+// Atomically swaps in the fresh feed from its earliest date onward, so events deleted in Canvas disappear.
     @Transaction
     open suspend fun replaceWindow(userId: String,events: List<CalendarEventEntity>) {
         if(events.isEmpty()) return

@@ -8,6 +8,7 @@ import java.net.URI
 import java.net.URL
 
 class CanvasFeed {
+    // Cleans a pasted Canvas link (webcal→https) and accepts only HTTPS /feeds/calendars/…ics URLs.
     fun normalizeUrl(input:String):String?{
         val txt = input.trim().replaceFirst(Regex("^webcal://", RegexOption.IGNORE_CASE), "https://")
         val uri = runCatching { URI(txt) }.getOrNull()?:return null
@@ -16,6 +17,7 @@ class CanvasFeed {
         return if(looksGood) uri.toString() else null
     }
 
+    // Downloads the .ics over HTTPS on the IO thread and fails on non-200 or a non-calendar body.
     suspend fun download(url:String):String = withContext(Dispatchers.IO){
         val conn = URL(url).openConnection() as HttpURLConnection
         try{

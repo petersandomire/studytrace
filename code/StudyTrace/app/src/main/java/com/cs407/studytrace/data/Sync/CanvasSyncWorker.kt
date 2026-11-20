@@ -9,6 +9,7 @@ import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
 class CanvasSyncWorker(appContext: Context, params: WorkerParameters) : CoroutineWorker(appContext, params) {
+    // Background job: re-downloads the signed-in user's Canvas feed; retries network errors up to 3 times.
     override suspend fun doWork(): Result {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return Result.success()
         val repository = CalenderRepository.create(applicationContext)

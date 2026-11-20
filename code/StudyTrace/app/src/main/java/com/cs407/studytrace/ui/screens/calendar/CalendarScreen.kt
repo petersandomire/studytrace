@@ -65,11 +65,16 @@ import com.cs407.studytrace.data.CalendarItem
 import com.cs407.studytrace.data.CalenderViewModel
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
 import com.cs407.studytrace.ui.screens.session.formatClock
+
+// CITE: Month grid uses the Kizitonwose Calendar library (com.kizitonwose.calendar:compose 2.10.1) by Kizito Nwose, MIT License — https://github.com/kizitonwose/Calendar
+
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.DayPosition
 import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.firstDayOfWeekFromLocale
+
+
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -154,6 +159,12 @@ fun CalendarScreen(viewModel: CalenderViewModel= viewModel()) {
     }
 }
 private const val MONTHS_EACH_WAY = 12L
+
+// CITE: HorizontalCalendar, rememberCalendarState, DayPosition, daysOfWeek and firstDayOfWeekFromLocale come from
+// Kizitonwose Calendar (https://github.com/kizitonwose/Calendar/blob/main/docs/Compose.md). Our code supplies the day cells, dots, //
+// header and month syncing with the ViewModel.
+//
+// Swipeable month grid (Kizitonwose) kept in sync with the ViewModel's visible month, ±12 months.
 @Composable
 private fun MonthCalendar(
     visibleMonth: YearMonth,
@@ -223,6 +234,7 @@ private fun MonthCalendar(
 }
 
 
+// A round day cell; highlights selected/today and shows up to 3 coloured dots for item types.
 @Composable
 private fun DayCell(
     date: LocalDate,
@@ -299,7 +311,7 @@ fun MonthHeader(
 
 
 
-//CITE: Claude used to reserach and find out about the icons and colors used
+//CITE: Claude used to  find out  the icons and colors used
 @Composable
 private fun CalendarItemType.color(): Color = when (this) {
     CalendarItemType.ASSIGNMENT -> MaterialTheme.colorScheme.primary
@@ -315,6 +327,7 @@ private fun CalendarItemType.icon(): ImageVector = when (this) {
     CalendarItemType.SESSION -> Icons.Outlined.Timer
 }
 
+// A card for one calendar item: title, plus due time or session length, and the course.
 @Composable
 private fun DayItemRow(item: CalendarItem){
     val time = item.timeMillis?.let{
@@ -342,6 +355,8 @@ private fun DayItemRow(item: CalendarItem){
         )
     }
 }
+
+//// Prompt card shown until a Canvas feed is connected.
 @Composable
 private fun ConnectCanvasCard(onClick: () -> Unit) {
     OutlinedCard(Modifier.fillMaxWidth()) {
@@ -353,6 +368,8 @@ private fun ConnectCanvasCard(onClick: () -> Unit) {
     }
 }
 
+
+// Dialog for pasting the Canvas feed link; Connect is disabled until something is typed.
 @Composable
 private fun ConnectCanvasDialog(onConnect: (String) -> Unit, onDismiss: () -> Unit) {
     var link by rememberSaveable { mutableStateOf("") }
