@@ -92,6 +92,7 @@ class ProfileRepository(
         }
     }
 
+    // Builds the profile from the saved copy and Firebase Auth
     private fun readProfile(userId: String): UserProfile {
         val user = auth.currentUser?.takeIf { it.uid == userId }
         val email = user?.email.orEmpty()
@@ -106,6 +107,7 @@ class ProfileRepository(
         )
     }
 
+    // The Firestore document that stores the weekly goal
     private fun profileDoc(userId: String) =
         firestore.collection("users").document(userId).collection("private").document("profile")
 
@@ -127,6 +129,7 @@ class ProfileRepository(
         private const val FIELD_WEEKLY_GOAL = "weeklyGoalHours"
         private const val TIMEOUT_MILLIS = 5_000L
 
+        // Builds the repository with its own SharedPreferences file
         fun create(context: Context): ProfileRepository =
             ProfileRepository(context.getSharedPreferences("user_profile", Context.MODE_PRIVATE))
     }

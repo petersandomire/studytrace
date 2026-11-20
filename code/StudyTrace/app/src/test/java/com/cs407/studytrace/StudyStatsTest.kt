@@ -27,13 +27,16 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 
+/** Unit tests for the Home and Profile stats in StudyStats.kt. */
 class StudyStatsTest {
 
+    // A fixed time zone and date, so results don't change from day to day
     private val zone: ZoneId = ZoneId.of("America/Chicago")
 
     // Thursday, Nov 19 2026
     private val today: LocalDate = LocalDate.of(2026, 11, 19)
 
+    // Helpers that build test sessions and Canvas events
     private fun millisAt(date: LocalDate, hour: Int, minute: Int = 0): Long =
         LocalDateTime.of(date, LocalTime.of(hour, minute)).atZone(zone).toInstant().toEpochMilli()
 

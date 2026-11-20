@@ -52,6 +52,7 @@ fun ActiveSessionScreen(
     onDiscard: () -> Unit,
     sessionViewModel: SessionViewModel,
 ) {
+    // Timer state, shared with the other session screens
     val uiState by sessionViewModel.uiState.collectAsStateWithLifecycle()
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     // Stops the screen from moving on twice (e.g. tapping End right as the timer reaches 0:00)
@@ -77,6 +78,7 @@ fun ActiveSessionScreen(
         navigationLabel = stringResource(R.string.session_close),
         onNavigate = { showDiscardDialog = true },
     ) {
+        // Course code and session title
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -118,6 +120,7 @@ fun ActiveSessionScreen(
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 strokeCap = StrokeCap.Round,
             )
+            // Time left, and the planned length (or "Paused")
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     sessionViewModel.formatTime(),
@@ -136,10 +139,12 @@ fun ActiveSessionScreen(
             }
         }
 
+        // Pause/Resume and End session buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Pause while running, Resume while paused
             if (uiState.timerRunning) {
                 FilledTonalButton(
                     onClick = { sessionViewModel.pauseTimer() },
@@ -167,6 +172,7 @@ fun ActiveSessionScreen(
                 }
             }
 
+            // End the session early with the time studied so far
             Button(
                 onClick = {
                     if (!finished) {
@@ -189,6 +195,7 @@ fun ActiveSessionScreen(
         }
     }
 
+    // Confirm before throwing the session away
     if (showDiscardDialog) {
         DiscardSessionDialog(
             onConfirm = {

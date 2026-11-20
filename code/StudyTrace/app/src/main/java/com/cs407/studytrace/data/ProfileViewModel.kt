@@ -20,6 +20,7 @@ import java.util.Locale
 /** One-time messages the Profile tab shows in a snackbar. */
 enum class ProfileMessage { NameSaved, NameNotSaved, InvalidName, GoalSaved, InvalidGoal }
 
+/** Everything the Profile tab shows. */
 data class ProfileState(
     val isLoading: Boolean = true,
     val profile: UserProfile = UserProfile(),
@@ -35,6 +36,7 @@ data class ProfileState(
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
     private val userId = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
     private val zone = ZoneId.systemDefault()
+    // Where the profile's data comes from
     private val sessionRepository =
         SessionRepository(AppDatabase.getDatabase(application).sessionDao(), application)
     private val calendarRepository = CalenderRepository.create(application)
@@ -47,6 +49,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     private val _message = MutableStateFlow<ProfileMessage?>(null)
     val message: StateFlow<ProfileMessage?> = _message.asStateFlow()
 
+    // Rebuilt whenever sessions, the profile, the time or the saving flag change
     val uiState: StateFlow<ProfileState> = if (userId.isBlank()) {
         MutableStateFlow(ProfileState(isLoading = false))
     } else {
@@ -78,6 +81,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { profileRepository.refresh(userId) }
     }
 
+    // Checks the new name, saves it, then reports the result
     fun updateDisplayName(text: String) {
         val name = cleanDisplayName(text)
         if (name == null) {
@@ -93,6 +97,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    // Checks the new goal, saves it, then reports the result
     fun updateWeeklyGoal(text: String) {
         val hours = parseWeeklyGoal(text)
         if (hours == null) {

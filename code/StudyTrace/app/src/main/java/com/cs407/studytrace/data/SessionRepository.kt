@@ -94,6 +94,7 @@ class SessionRepository(
         }
     }
 
+    // Downloads this user's sessions in the background and merges them into Room
     private fun refreshUserSessionsFromFirestore(userId: String) {
         if (userId.isBlank()) return
         CoroutineScope(Dispatchers.IO).launch {
@@ -103,6 +104,7 @@ class SessionRepository(
                     .get()
                     .await()
 
+                // Room's flow then updates any screen showing these sessions
                 snapshot.documents
                     .mapNotNull { it.toObject(Session::class.java) }
                     .forEach { sessionDao.mergeFromServer(SessionEntity.fromSession(it, isSynced = true)) }

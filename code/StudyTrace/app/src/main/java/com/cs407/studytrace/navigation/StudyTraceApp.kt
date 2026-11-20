@@ -103,6 +103,7 @@ fun StudyTraceApp() {
             // ---------------- Main app ----------------
             navigation<MainGraph>(startDestination = HomeRoute) {
                 composable<HomeRoute> {
+                    // Keyed by user so each account gets its own dashboard
                     val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
                     HomeScreen(
                         onStartSession = { courseId -> navController.navigate(SessionRoute(courseId)) },

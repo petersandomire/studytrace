@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/** Unit tests for the session timer math and formatting in SessionFormat.kt. */
 class SessionFormatTest {
 
     // AC-01: stopping a 60 minute timer when 40:00 is displayed records a "20:00 session"

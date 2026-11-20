@@ -85,18 +85,22 @@ fun ProfileScreen(
     onOpenCalendar: () -> Unit,
     viewModel: ProfileViewModel = viewModel(),
 ) {
+    // Profile data and one-time messages from ProfileViewModel
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    // Which dialog is open
     var showNameDialog by rememberSaveable { mutableStateOf(false) }
     var showGoalDialog by rememberSaveable { mutableStateOf(false) }
 
+    // Refresh the name and goal whenever the tab opens
     LifecycleStartEffect(Unit) {
         viewModel.refresh()
         onStopOrDispose { }
     }
 
+    // Show save results in a snackbar
     LaunchedEffect(message) {
         val current = message ?: return@LaunchedEffect
         val text = when (current) {
@@ -115,9 +119,11 @@ fun ProfileScreen(
         title = stringResource(R.string.profile_title),
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) {
+        // Name, email and join date
         AccountCard(state, onEditName = { showNameDialog = true })
 
         SessionSectionLabel(stringResource(R.string.profile_your_study))
+        // Study totals in a 2 x 2 grid
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(
                 label = stringResource(R.string.profile_stat_week),
@@ -144,6 +150,7 @@ fun ProfileScreen(
         }
 
         SessionSectionLabel(stringResource(R.string.profile_settings))
+        // Settings: weekly goal and Canvas status
         OutlinedCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
                 modifier = Modifier.clickable { showGoalDialog = true },
@@ -173,6 +180,7 @@ fun ProfileScreen(
             )
         }
 
+        // Sign out
         OutlinedButton(
             onClick = onSignOut,
             shape = RoundedCornerShape(8.dp),
@@ -185,6 +193,7 @@ fun ProfileScreen(
         }
     }
 
+    // Dialogs for editing the name and the weekly goal
     if (showNameDialog) {
         EditNameDialog(
             currentName = state.profile.displayName,
@@ -217,6 +226,7 @@ private fun AccountCard(state: ProfileState, onEditName: () -> Unit) {
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Circle with the user's initials
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -249,6 +259,7 @@ private fun AccountCard(state: ProfileState, onEditName: () -> Unit) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                // Join date, if Firebase has one
                 if (profile.memberSinceMillis > 0) {
                     val joined = DateTimeFormatter.ofPattern("MMMM yyyy")
                         .withZone(ZoneId.systemDefault())
@@ -260,6 +271,7 @@ private fun AccountCard(state: ProfileState, onEditName: () -> Unit) {
                     )
                 }
             }
+            // Spinner while the new name saves, otherwise the edit button
             if (state.isSavingName) {
                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
             } else {
@@ -293,6 +305,7 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
 @Composable
 private fun EditNameDialog(currentName: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(currentName) }
+    // Save is only enabled for a valid name
     val isValid = cleanDisplayName(name) != null
 
     AlertDialog(
@@ -330,6 +343,7 @@ private fun EditNameDialog(currentName: String, onSave: (String) -> Unit, onDism
 @Composable
 private fun WeeklyGoalDialog(currentHours: Int, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var hoursText by rememberSaveable { mutableStateOf(currentHours.toString()) }
+    // null until the field holds a valid number of hours
     val hours = parseWeeklyGoal(hoursText)
 
     AlertDialog(
@@ -338,6 +352,7 @@ private fun WeeklyGoalDialog(currentHours: Int, onSave: (String) -> Unit, onDism
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.profile_goal_dialog_body))
+                // Quick-pick goals
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -352,6 +367,7 @@ private fun WeeklyGoalDialog(currentHours: Int, onSave: (String) -> Unit, onDism
                 }
                 OutlinedTextField(
                     value = hoursText,
+                    // Digits only, at most two
                     onValueChange = { newValue ->
                         if (newValue.length <= 2 && newValue.all { it.isDigit() }) hoursText = newValue
                     },

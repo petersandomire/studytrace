@@ -52,6 +52,7 @@ fun SessionPrepScreen(
     onBack: () -> Unit,
     sessionViewModel: SessionViewModel = viewModel(),
 ) {
+    // Form fields (kept when the screen rotates)
     var selectedCourseId by rememberSaveable {
         mutableStateOf(initialCourseId ?: placeholderCourses.firstOrNull()?.id)
     }
@@ -63,6 +64,7 @@ fun SessionPrepScreen(
     val length = parseSessionLength(hoursText, minutesText)
     val defaultTitle = stringResource(R.string.session_default_title)
 
+    // Text field style without the underline
     val fieldColors = TextFieldDefaults.colors(
         focusedIndicatorColor = Color.Transparent,
         unfocusedIndicatorColor = Color.Transparent,
@@ -162,6 +164,7 @@ fun SessionPrepScreen(
             )
         }
 
+        // Show the timer length, or an error if the fields aren't valid
         if (length != null) {
             Text(
                 stringResource(R.string.session_length_preview, formatClock(length.totalSeconds)),
@@ -176,6 +179,7 @@ fun SessionPrepScreen(
             )
         }
 
+        // Start session button (needs a course and a valid length)
         Button(
             onClick = {
                 val courseId = selectedCourseId

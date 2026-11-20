@@ -27,11 +27,13 @@ import kotlinx.serialization.Serializable
 // Study session flow (T-10): prep -> active timer -> photo -> review.
 // SessionRoute is the prep screen; the later steps share its SessionViewModel.
 @Serializable data class SessionRoute(val courseId: String? = null)
+// Timer screen
 @Serializable data class ActiveSessionRoute(
     val courseId: String,
     val title: String,
     val startedAtMillis: Long,
 )
+// Photo step: also carries the planned and studied time
 @Serializable data class SessionPhotoRoute(
     val courseId: String,
     val title: String,
@@ -39,6 +41,7 @@ import kotlinx.serialization.Serializable
     val plannedSeconds: Int,
     val studiedSeconds: Int,
 )
+// Review step: everything needed to save the session
 @Serializable data class SessionReviewRoute(
     val courseId: String,
     val title: String,
