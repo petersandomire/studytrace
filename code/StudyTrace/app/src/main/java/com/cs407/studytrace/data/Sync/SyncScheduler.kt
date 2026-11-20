@@ -29,6 +29,8 @@ object SyncScheduler {
         WorkManager.getInstance(context)
             .enqueueUniquePeriodicWork(SYNC_PERIODIC, ExistingPeriodicWorkPolicy.KEEP, req)
     }
+
+    // Schedules the Canvas sync every 6 hours while online, keeping any schedule that already exists.
     fun canvasPeriodic(context: Context) {
         val request = PeriodicWorkRequestBuilder<CanvasSyncWorker>(6, TimeUnit.HOURS)
             .setConstraints(onlineOnly)
