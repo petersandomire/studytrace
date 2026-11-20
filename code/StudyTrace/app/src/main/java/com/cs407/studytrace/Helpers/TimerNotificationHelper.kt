@@ -33,14 +33,16 @@ class TimerNotificationHelper(private val context: Context) {
         const val NOTIFICATION_ID = 1000
     }
 
+    // Upon initialization, create the notification's channel
     init {
         createNotificationChannel()
     }
 
-    // Create a notificationChannel
+    /**
+     * Function that creates the notification channel
+     */
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // Question for group: Do we want importance to be high or low here?
             // High has annoying sound every time notification time
             val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_HIGH
@@ -52,6 +54,9 @@ class TimerNotificationHelper(private val context: Context) {
         }
     }
 
+    /**
+     * Displays the "timer started" notification banner on the screens
+     */
     fun showNotification(currentTime: String) {
         // Create an intent so that when the user taps the notification, the app is reopened
         // CITE: Gemini gave me the following flags to include for our app
@@ -59,6 +64,7 @@ class TimerNotificationHelper(private val context: Context) {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
 
+        // When the user taps the banner, let the user enter the app
         val pendingIntent = PendingIntent.getActivity(
             context,
             NOTIFICATION_ID,
@@ -87,14 +93,19 @@ class TimerNotificationHelper(private val context: Context) {
         }
     }
 
+    /**
+     * When the timer is up, this method shows a notification banner
+     */
     fun showTimerCompleteNotification() {
         // CITE: GEMINI suggested cancelling other ongoing notification jobs when this function is called
         cancelNotification()
 
+        // Create an intent that allows the user to enter the app when notification is tapped
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
 
+        // Verify the intent, then pass to MainActivity
         val pendingIntent = PendingIntent.getActivity(
             context,
             // CITE: Gemini suggested incrementing the notification id by 1 (if others are running)
@@ -126,10 +137,17 @@ class TimerNotificationHelper(private val context: Context) {
 
     /* CITE: Gemini suggested adding a function that cancels the notification when
        the timer hits 0 */
+
+    /**
+     * Cancel a pending notification when the timer hits zero
+     */
     fun cancelNotification() {
         notificationHelper.cancel(NOTIFICATION_ID)
     }
 
+    /**
+     * Determines whether notifications from other apps can be disabled during a study session
+     */
     fun hasDndPermission(): Boolean {
         /* CITE: In order to allow notifications to be enabled/disabled in a running session,
          * Gemini suggested implementing the following method. */
@@ -137,11 +155,17 @@ class TimerNotificationHelper(private val context: Context) {
         return notificationHelper.isNotificationPolicyAccessGranted
     }
 
+    /**
+     * Executed when the user wants to access settings for Dnd permissions
+     */
     fun getDndPermissions(): Intent {
         // CITE: Gemini gave me this line to know which action to return
         return Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
     }
 
+    /**
+     * The method accepts the permission to block out notifications from other apps
+     */
     fun turnOnDnd() {
         //  If the permissions for do not disturb are granted, then let the method execute
         if (hasDndPermission()) {
@@ -150,6 +174,9 @@ class TimerNotificationHelper(private val context: Context) {
         }
     }
 
+    /**
+     * This method unblocks notifications from other
+     */
     fun turnOffDnd() {
         // If the permissions for do not disturb are granted, then let this method execute
         if (hasDndPermission()) {

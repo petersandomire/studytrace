@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
 
+/**
+ * This is the data class that allows the SessionViewModel to update the UI
+ */
 data class SessionState(
     // A list of sessions to be displayed
     val sessions: List<Session> = emptyList(),
@@ -28,24 +31,36 @@ data class SessionState(
     val timerRunning: Boolean = false
 )
 
+/**
+ * This is the main viewmodel class that manages the app's database repository for the saved
+ * sessions
+ */
 class SessionViewModel(application: Application) : AndroidViewModel(application) {
+    // The user's unique repository
     private val repository: SessionRepository = SessionRepository(AppDatabase.getDatabase(application).sessionDao(), application)
 
+    // Update UI state via stateflow
     private val _uiState = MutableStateFlow(SessionState())
     val uiState = _uiState.asStateFlow()
 
     // CITE Google Gemini suggested using a timerJob to indicate when the timer needs to be safely reset
     private var timerJob: Job? = null
 
+    // Create a notificationHelper that posts the notifications
     private val timerWorker: TimerNotificationHelper = TimerNotificationHelper(getApplication())
 
+    // Always update the repository's sessions by syncing from the database
     init {
         viewModelScope.launch {
             repository.syncUnsyncedSessions()
         }
     }
 
+    /**
+     * Display all the user's sessions from the database repository by newest to oldest
+     */
     fun loadSessions(courseId: String) {
+        // Verify that the courseId is valid
         if (courseId.isBlank()) {
             _uiState.value = _uiState.value.copy(error = "The courseId was blank while being passed to loadSessions() in SessionViewModel!")
             return
@@ -54,9 +69,9 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
+                // Fetch the sessions from the course from newest to oldest
                 repository.getSessions(courseId).collect { sessionList ->
                     _uiState.value = _uiState.value.copy(
-                        // Newest first
                         sessions = sessionList.sortedByDescending { it.startedAtMillis },
                         isLoading = false
                     )
@@ -67,12 +82,16 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /**
+     * Add a session to a user's specific course, including the title and associated photos
+     */
     fun addSession(courseId: String, userId: String, title: String, photoUrls: List<String>) {
         if (courseId.isBlank() || userId.isBlank() || title.isBlank()) {
             _uiState.value = _uiState.value.copy(error = "Invalid arguments while being passed to addSession() in SessionViewModel!")
             return
         }
 
+        // Create a new session, save the session in the repository, update the UI
         viewModelScope.launch {
             // CITE: After implementing this on my own and asking Gemini for any potential issue
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
@@ -92,6 +111,9 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /**
+     * Remove a session from the repository, update the UI
+     */
     fun deleteSession(session: Session) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
@@ -104,22 +126,34 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /**
+     * Consistently retrieve sessions stored in the database to be displayed to the UI
+     */
     fun syncUnsyncedSessions() {
         viewModelScope.launch {
             repository.syncUnsyncedSessions()
         }
     }
 
+    /**
+     * In error-handling, clear error if properly handled and UI needs to persist
+     */
     fun clearError() {
         _uiState.value = _uiState.value.copy(error = null)
     }
 
+    /**
+     * This method calculates the total time the user enters by converting to secondes, and then
+     * notifications are silenced.
+     */
     fun startTimer(hours: Int, minutes: Int) {
+        // Limit the hours to 23 or less, do not allow negative inputs
         if (hours < 0 || hours > 23) {
             _uiState.value = _uiState.value.copy(error = "The hours entered must be nonnegative and less than or equal to 24!")
             return
         }
 
+        // Limit the minutes to 59 or less, do not allow negative inputs
         if (minutes < 0 || minutes > 59) {
             _uiState.value = _uiState.value.copy(error = "The minutes entered must be nonnegative and less than or equal to 60!")
             return
@@ -133,6 +167,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         // Before starting the timer, make sure the existing worker is cancelled
         timerJob?.cancel()
 
+        // Update the UI
         _uiState.value = _uiState.value.copy(
             secondsRemaining = totalSeconds,
             ringSeconds = totalSeconds,
@@ -144,18 +179,27 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         runCountdown()
     }
 
+    /**
+     * This is a function that consistently displays the seconds remaining as time rolls down the
+     * clock.
+     */
     private fun runCountdown() {
+        // If a current notificationHelper exists, cancel so this new one can occur
         timerJob?.cancel()
         timerJob = viewModelScope.launch {
             // Use a variable to track when the notification banner should show when the timer starts
             var secondsPassed = 0
+            // At the timer is running, consistently update the UI every second to match the time remaining
             while (_uiState.value.timerRunning) {
+                // If the timer hits zero, display a notification and turn off do not disturb
                 if (_uiState.value.secondsRemaining == 0) {
                     _uiState.value = _uiState.value.copy(timerRunning = false)
                     timerWorker.showTimerCompleteNotification()
                     timerWorker.turnOffDnd()
                     break
                 } else {
+                    /* If the timer is still running, every second decrement the time remaining
+                     * by one and let the UI update. */
                     delay(1000L)
                     val newTime = _uiState.value.secondsRemaining - 1
                     _uiState.value = _uiState.value.copy(secondsRemaining = newTime)
@@ -172,31 +216,48 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /**
+     * When the pause button is pressed, this method executes.
+     */
     fun pauseTimer() {
         // CITE: Gemini reminded Nick to cancel the current job safely
         timerJob?.cancel()
+        // Turn off do not disturb and cancel any pending notifications
         timerWorker.turnOffDnd()
         timerWorker.cancelNotification()
         _uiState.value = _uiState.value.copy(timerRunning = false)
     }
 
-    // Starts the countdown again from where it was paused
+    /**
+     * Starts the countdown again from where it was paused.
+     */
     fun resumeTimer() {
         val state = _uiState.value
+        // If the timer is still running, this method should not execute
         if (state.timerRunning || state.secondsRemaining <= 0) return
         _uiState.value = state.copy(timerRunning = true, error = null)
+        // Turn do not disturb back one and continue running the countdown
         timerWorker.turnOnDnd()
         runCountdown()
     }
 
+    /**
+     * Executed when the reset button for the timer is reset.
+     */
     fun resetTimer() {
+        // Remove existing timer notification helper, if it exists
         timerJob?.cancel()
+        // Turn off do not disturb, and cancel any pending notifications
         timerWorker.turnOffDnd()
         timerWorker.cancelNotification()
         _uiState.value = _uiState.value.copy(secondsRemaining = 0, ringSeconds = 0, timerRunning = false)
     }
 
+    /**
+     * Format the time to be displayed on the UI screen
+     */
     fun formatTime(): String {
+        // Convert the hours and minutes into seconds
         val currentTime = _uiState.value.secondsRemaining
         val hours = currentTime / 3600
         val minutes = (currentTime % 3600) / 60
@@ -210,10 +271,14 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /**
+     * Updates the time displayed in the progress ring
+     */
     fun updateRingPreviewTime(hours: Int, minutes: Int) {
         /* CITE: Gemini suggested implementing a new method in SessionViewModel to update the time
          * on the timer ring when the user enters in the values - Nick */
         if (!_uiState.value.timerRunning) {
+            // If the hours and minutes are out of bounds, let 0 seconds be displayed
             if ((hours < 0 || hours >= 24) || (minutes < 0 || minutes >= 60)) {
                 val totalSeconds = 0
                 _uiState.value = _uiState.value.copy(
@@ -221,6 +286,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
                     ringSeconds = totalSeconds
                 )
             } else {
+                // Consistently update UI state based on time
                 val totalSeconds = (hours * 60 * 60) + (minutes * 60)
                 _uiState.value = _uiState.value.copy(
                     secondsRemaining = totalSeconds,
@@ -230,7 +296,9 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // Saves a finished session for the signed-in user, then calls onSaved
+    /**
+     * Saves a finished session for the signed-in user, then calls onSaved
+     */
     fun saveCompletedSession(
         courseId: String,
         title: String,
@@ -240,12 +308,16 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         photoUrls: List<String> = emptyList(),
         onSaved: (Session) -> Unit
     ) {
+        // Verify that a valid courseId is passed to this method
         if (courseId.isBlank()) {
             _uiState.value = _uiState.value.copy(error = "The courseId was blank while being passed to saveCompletedSession() in SessionViewModel!")
             return
         }
 
+        // Get the user's ID via Firebase authentication
         val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+        // Verify that a valid userID is passed to this method
         if (userId.isNullOrBlank()) {
             _uiState.value = _uiState.value.copy(error = "No user was signed in while saving a session in SessionViewModel!")
             return
@@ -266,6 +338,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         // Show a loading state while saving
         _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
+        // Save a session in the database repository, and cancel any existing timer notificationHelpers
         viewModelScope.launch {
             try {
                 val savedSession = repository.saveSession(newSession)
@@ -284,6 +357,9 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /**
+     * When the viewModel is destroyed, clear all notification helpers
+     */
     override fun onCleared() {
         /* CITE: Gemini also suggested implementing on onCleared() method when the SessionViewModel
          * is destroyed */
