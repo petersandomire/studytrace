@@ -13,9 +13,9 @@
 
 ## Current Milestone
 
-**[M1]**, due **[date]** · Coordinator and Product Owner: see [docs/ROLES.md](./docs/ROLES.md)
+**M3**, due **November 20th** · Coordinator and Product Owner: see [docs/ROLES.md](./docs/ROLES.md)
 
-**Goal:** [One sentence describing what this milestone delivers.]
+**Goal:** Display notifications, capture photos of completed work, implement calendar, implement home dashboard and profile screen, and display saved study data.
 
 ## Active Tasks
 
@@ -23,24 +23,20 @@ Keep this list short. Each team member should have no more than [one or two] act
 
 | ID   | Task                  | Implements | Owner     | Issue / Branch              |
 |------|-----------------------|------------|-----------|-----------------------------|
-| T-07 | Polish UX             | UX-01      | Shreyansh | feature/Main.               |
-| T-08 | Shared Session Code.  | SE-01      | Jiho      | feature/Session             |
-| T-09 | Timer Notification    | TN-01      | Nick      | feature/Timer               |
-| T-10 | Session Workflow      | SE-01      | Peter     | feature/Session             |
-| T-11 | Room-database         | RD-01      | Jiho      | feature/RoomStorage         |
-| T-12 | Session-database      | FB-01      | Shreyansh | feature/SessionStorage      |
+| T-37 | Update all .md files            | DOC-01      | Nick | feature/main             |
+| T-29 | Session Sharing  | SS-01     | Shreyansh      | feature/session            |
+| T-25 | Screen 3 - Courses    | UX-02      | Peter      | feature/21-22-profile-dashboard               |
+| T-20 | Complete testing.md      | DOC-02     | everyone           | freature/main
 
 ## Next
 
 | ID   | Task                 | Implements | Owner      |
 |------|----------------------|------------|------------|
-| T-13 | Photo-Storage        | PH-01      | unassigned |
-| T-14 | CalenderUI           | CAL-01     | unassigned |
-| T-15 | CalenderBackend      | CAL-02     | unassigned |
-| T-16 | CourseSetup- UI      | CS-01      | unassigned |
-| T-17 | CourseSetup- Backend | CS-02      | unassigned |
-| T-18 | CalenderNotification | NT-02      | unassigned |
-| T-19 | Camera Api           | CAM-01     | unassigned |
+| T-37 | Implement DND API (M4)        | NT-03      | unassigned |
+| T-33 | Optimized Recap Queries (M4)          | RD-01     | unassigned |
+| T-32 | Recap charts of hours by course (M4)      | UX-02     | unassigned |
+| T-34 | Implement Accessibility Requirements (M4)      | AR-01     | unassigned |
+| T-35 | Implement/polish error, empty and loading states (M4) | EP-01      | everyone |
 
 
 ## Blocked
@@ -55,9 +51,9 @@ Align these with the project deadlines on Canvas.
 
 | Milestone | Due   | Goal | Acceptance Criteria Targeted | Status         |
 |-----------|-------|------|------------------------------|----------------|
-| M1 | 10/30 | Foundation & navigation: all screens exist with bottom nav (Home, Courses, Calendar, Profile); real sign in/sign up via Firebase Auth; course add/rename/delete; DB structure for users, courses, sessions; GitLab repo with issue board and MRs| T-01 to T-04                 | [ achieved ]   |
-| M2 | 11/06 | Timer & sessions: timer as a foreground service in the notification bar; sessions tied to a course, saved to Firebase on stop; Room local backup with offline sync; past sessions shown per course; first round of timer/session tests| T-5 to T-8                   | [ In-Progress ] |
-| M3 | 11/20 | Camera & calendar: CameraX photo capture (gallery/skip options) attached to sessions; Firebase Storage with per-user rules; camera permission handling incl. denial; calendar listing sessions by date, so all four tabs are functional | T-9 to T-16                 | [ yet to do]   |
+| M1 | 10/30 | Foundation & navigation: all screens exist with bottom nav (Home, Courses, Calendar, Profile); real sign in/sign up via Firebase Auth; course add/rename/delete; DB structure for users, courses, sessions; GitLab repo with issue board and MRs| T-01 to T-04                 | achieved   |
+| M2 | 11/06 | Timer & sessions: timer as a foreground service in the notification bar; sessions tied to a course, saved to Firebase on stop; Room local backup with offline sync; past sessions shown per course; first round of timer/session tests| T-5 to T-8                   | achieved |
+| M3 | 11/20 | Camera & calendar: CameraX photo capture (gallery/skip options) attached to sessions; Firebase Storage with per-user rules; camera permission handling incl. denial; calendar listing sessions by date, so all four tabs are functional | T-9 to T-16                 | achieved   |
 | M4 | 12/4  | Weekly recap & polish: recap charts of hours by course; optimized recap queries; accessibility pass; error, empty, and loading states; bug fixes, poster, demo prep               | [ yet to do]                 |
 | Final | N/A   | Polished app and full walkthrough demo for finals| | [ yet to do]            |
 
