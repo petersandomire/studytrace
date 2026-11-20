@@ -29,6 +29,9 @@ Refer to criteria by ID; do not restate them here. Every must-have criterion nee
 | QR | How It Was Checked | Last Result | Date |
 |----|--------------------|-------------|------|
 | QR-[xx] | [steps or tool] | [Pass / Fail] | [date] |
+| QR-01 | The timer should persist even when the app is closed. Close the app while the timer is running, make sure the timer was still counting down in background. | [Pass / Fail] | [date] |
+| QR-01 | Shut the phone off. Turn it back on and swipe out the lock screen, then go back into the app. Make sure the timer was still counting down in background. | [Pass / Fail] | [date] |
+| QR-02 | The Notification blocker should still work while the user is in a session. Let another person send an email with email notifications on. The email notification should not pop up when a session is in progress. | [Pass / Fail] | [date] |
 
 ## Devices and Configurations Tested
 
