@@ -50,6 +50,7 @@ fun SessionScaffold(
             )
         },
     ) { innerPadding ->
+        // Scrollable content that moves up when the keyboard opens
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -115,6 +116,7 @@ fun DiscardSessionDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 @Composable
 fun KeepScreenOn() {
     val view = LocalView.current
+    // Turn it back off when the screen goes away
     DisposableEffect(view) {
         view.keepScreenOn = true
         onDispose { view.keepScreenOn = false }

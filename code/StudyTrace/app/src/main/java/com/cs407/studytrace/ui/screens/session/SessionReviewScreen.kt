@@ -57,6 +57,7 @@ fun SessionReviewScreen(
     onDiscard: () -> Unit,
     sessionViewModel: SessionViewModel,
 ) {
+    // Saving progress and errors from the shared SessionViewModel
     val uiState by sessionViewModel.uiState.collectAsStateWithLifecycle()
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     // Only show save errors after the user has tried to save
@@ -152,6 +153,7 @@ fun SessionReviewScreen(
             }
         }
 
+        // Error message if saving failed
         if (saveAttempted && !uiState.isLoading && uiState.error != null) {
             Text(
                 stringResource(R.string.session_save_error),
@@ -160,11 +162,13 @@ fun SessionReviewScreen(
             )
         }
 
+        // Save button (shows a spinner while saving)
         Button(
             onClick = {
                 saveAttempted = true
                 // Save session with local photo file path via SessionRepository
                 val photos = if (photoPath != null) listOf(photoPath) else emptyList()
+                // Save through the ViewModel; onSaved opens the course afterwards
                 sessionViewModel.saveCompletedSession(
                     courseId = courseId,
                     title = title,
@@ -188,6 +192,7 @@ fun SessionReviewScreen(
             }
         }
 
+        // Discard button
         TextButton(
             onClick = { showDiscardDialog = true },
             enabled = !isSaving,
@@ -197,6 +202,7 @@ fun SessionReviewScreen(
         }
     }
 
+    // Confirm before discarding
     if (showDiscardDialog) {
         DiscardSessionDialog(
             onConfirm = {
@@ -211,6 +217,7 @@ fun SessionReviewScreen(
 /** One label/value line in the details card, e.g. "Planned length    25:00". */
 @Composable
 private fun ReviewDetailRow(label: String, value: String) {
+    // Label on the left, value on the right
     Row(modifier = Modifier.fillMaxWidth()) {
         Text(
             label,

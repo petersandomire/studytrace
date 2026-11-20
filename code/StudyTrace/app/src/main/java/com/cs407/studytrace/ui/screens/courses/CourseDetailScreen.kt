@@ -42,6 +42,7 @@ fun CourseDetailScreen(
     sessionViewModel: SessionViewModel = viewModel(),
 ) {
     val course = placeholderCourseById(courseId)
+    // This course's past sessions from SessionViewModel
     val uiState by sessionViewModel.uiState.collectAsStateWithLifecycle()
 
     // Reload every time this screen comes back into view, e.g. right after a session is saved
@@ -56,6 +57,7 @@ fun CourseDetailScreen(
     ) {
         Text(course?.title ?: courseId, style = MaterialTheme.typography.headlineSmall)
 
+        // Start a session for this course
         Button(
             onClick = { onStartSession(courseId) },
             shape = RoundedCornerShape(8.dp),
@@ -71,6 +73,7 @@ fun CourseDetailScreen(
             style = MaterialTheme.typography.titleMedium,
             fontFamily = FontFamily.Serif,
         )
+        // Loading, error, empty, or the list of past sessions
         when {
             uiState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
             uiState.error != null -> Text(

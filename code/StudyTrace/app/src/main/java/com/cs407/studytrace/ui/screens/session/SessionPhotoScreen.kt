@@ -113,6 +113,7 @@ fun SessionPhotoScreen(
         }
     }
 
+    // Whether the discard dialog is open
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     var capturedPhotoPath by rememberSaveable { mutableStateOf<String?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
@@ -120,6 +121,7 @@ fun SessionPhotoScreen(
     // CameraX ImageCapture use case to take photos
     val imageCapture = remember { ImageCapture.Builder().build() }
 
+    // Back asks before throwing the session away
     BackHandler { showDiscardDialog = true }
 
     SessionScaffold(
@@ -134,6 +136,7 @@ fun SessionPhotoScreen(
             subtitle = stringResource(R.string.session_photo_subtitle),
         )
 
+        // Camera preview or the photo that was taken
         OutlinedCard(
             modifier = Modifier
                 .fillMaxWidth()
@@ -274,6 +277,7 @@ fun SessionPhotoScreen(
             }
         }
 
+        // Continue to the review step
         Button(
             onClick = { onContinue(capturedPhotoPath) },
             shape = RoundedCornerShape(8.dp),
@@ -285,6 +289,7 @@ fun SessionPhotoScreen(
         }
     }
 
+    // Confirm before discarding
     if (showDiscardDialog) {
         DiscardSessionDialog(
             onConfirm = {

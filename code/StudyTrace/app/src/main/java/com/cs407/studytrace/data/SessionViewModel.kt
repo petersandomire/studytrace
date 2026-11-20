@@ -56,6 +56,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
             try {
                 repository.getSessions(courseId).collect { sessionList ->
                     _uiState.value = _uiState.value.copy(
+                        // Newest first
                         sessions = sessionList.sortedByDescending { it.startedAtMillis },
                         isLoading = false
                     )
@@ -179,6 +180,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         _uiState.value = _uiState.value.copy(timerRunning = false)
     }
 
+    // Starts the countdown again from where it was paused
     fun resumeTimer() {
         val state = _uiState.value
         if (state.timerRunning || state.secondsRemaining <= 0) return
@@ -228,6 +230,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    // Saves a finished session for the signed-in user, then calls onSaved
     fun saveCompletedSession(
         courseId: String,
         title: String,
@@ -248,6 +251,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
             return
         }
 
+        // Build the session record from the timer results
         val newSession = Session(
             courseId = courseId,
             userId = userId,
@@ -259,6 +263,7 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
             photoUrls = photoUrls
         )
 
+        // Show a loading state while saving
         _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
         viewModelScope.launch {

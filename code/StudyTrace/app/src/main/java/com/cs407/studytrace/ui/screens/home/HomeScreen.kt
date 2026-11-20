@@ -84,7 +84,9 @@ fun HomeScreen(
     onOpenCalendar: () -> Unit,
     viewModel: DashboardViewModel = viewModel(),
 ) {
+    // Dashboard data from DashboardViewModel
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Course chosen in the start-session card
     var selectedCourseId by rememberSaveable { mutableStateOf(placeholderCourses.firstOrNull()?.id) }
 
     // Recount "this week" and "due soon" every time Home comes back into view, e.g. after saving a session
@@ -101,6 +103,7 @@ fun HomeScreen(
             }
         },
     ) {
+        // Greeting with today's date
         SessionHeader(
             eyebrow = LocalDate.now().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
             heading = if (state.firstName.isNotBlank()) {
@@ -121,6 +124,7 @@ fun HomeScreen(
 
         DueSoonSection(state, onOpenCalendar)
 
+        // Last session (tapping it opens its course)
         SessionSectionLabel(stringResource(R.string.home_last_session))
         val recent = state.recentSession
         if (recent == null) {
@@ -138,6 +142,7 @@ fun HomeScreen(
 /** Progress ring for the weekly goal, this week's total, the streak, and time per course. */
 @Composable
 private fun WeeklyProgressCard(state: DashboardState) {
+    // Goal progress as a whole-number percent
     val percent = (state.goalProgress * 100).toInt()
     val ringDescription = stringResource(R.string.home_goal_progress_description, percent)
 
@@ -147,6 +152,7 @@ private fun WeeklyProgressCard(state: DashboardState) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Progress ring with the percent in the middle
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.semantics { contentDescription = ringDescription },
@@ -164,6 +170,7 @@ private fun WeeklyProgressCard(state: DashboardState) {
                         fontFamily = FontFamily.Monospace,
                     )
                 }
+                // This week's total, the goal and the streak
                 Column(
                     modifier = Modifier
                         .padding(start = 16.dp)
@@ -204,6 +211,7 @@ private fun WeeklyProgressCard(state: DashboardState) {
                 }
             }
 
+            // Time per course, or a hint if nothing was studied yet
             if (state.weekByCourse.isEmpty()) {
                 Text(
                     stringResource(R.string.home_no_time_this_week),
@@ -222,6 +230,7 @@ private fun WeeklyProgressCard(state: DashboardState) {
 /** One course's share of this week's study time: "CS 300  ▓▓▓▓░░  1h 20m". */
 @Composable
 private fun CourseTimeBar(courseTime: CourseStudyTime, weekSeconds: Long) {
+    // This course's share of the week's total
     val share = if (weekSeconds > 0) courseTime.seconds.toFloat() / weekSeconds else 0f
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -277,6 +286,7 @@ private fun StartSessionCard(
                 }
             }
 
+            // The button label includes the chosen course
             val selectedCode = placeholderCourseById(selectedCourseId)?.code
             Button(
                 onClick = onStartSession,
@@ -309,6 +319,7 @@ private fun DueSoonSection(state: DashboardState, onOpenCalendar: () -> Unit) {
         }
     }
 
+    // Not connected, nothing due, or the list of deadlines
     when {
         !state.canvasConnected && state.upcoming.isEmpty() -> OutlinedCard(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -328,6 +339,7 @@ private fun DueSoonSection(state: DashboardState, onOpenCalendar: () -> Unit) {
         )
         else -> {
             state.upcoming.forEach { deadline -> DeadlineRow(deadline) }
+            // How many more are due beyond the ones shown
             val more = state.upcomingCount - state.upcoming.size
             if (more > 0) {
                 Text(
@@ -345,11 +357,13 @@ private fun DueSoonSection(state: DashboardState, onOpenCalendar: () -> Unit) {
 private fun DeadlineRow(deadline: UpcomingDeadline) {
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
+    // "Today", "Tomorrow", or a short date
     val day = when (deadline.dueDate) {
         today -> stringResource(R.string.home_today)
         today.plusDays(1) -> stringResource(R.string.home_tomorrow)
         else -> deadline.dueDate.format(DateTimeFormatter.ofPattern("EEE, MMM d"))
     }
+    // Add the time when the item has one
     val due = deadline.dueAtMillis?.let { millis ->
         val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
             .withZone(zone)

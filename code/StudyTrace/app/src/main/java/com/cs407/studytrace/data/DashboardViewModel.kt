@@ -16,6 +16,7 @@ import java.time.ZoneId
 import java.time.temporal.WeekFields
 import java.util.Locale
 
+/** Everything the Home screen shows. */
 data class DashboardState(
     val isLoading: Boolean = true,
     val firstName: String = "",
@@ -40,6 +41,7 @@ data class DashboardState(
 class DashboardViewModel(application: Application) : AndroidViewModel(application) {
     private val userId = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
     private val zone = ZoneId.systemDefault()
+    // Where the dashboard's data comes from
     private val sessionRepository =
         SessionRepository(AppDatabase.getDatabase(application).sessionDao(), application)
     private val calendarRepository = CalenderRepository.create(application)
@@ -48,6 +50,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     // Updated by refresh() so "this week" and "due soon" are worked out again when Home reopens
     private val now = MutableStateFlow(System.currentTimeMillis())
 
+    // Rebuilt whenever sessions, Canvas events, the profile or the time change
     val uiState: StateFlow<DashboardState> = if (userId.isBlank()) {
         MutableStateFlow(DashboardState(isLoading = false))
     } else {
@@ -57,6 +60,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             profileRepository.observeProfile(userId),
             now,
         ) { sessions, events, profile, nowMillis ->
+            // Work out this week's numbers
             val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
             val weekStart = startOfWeek(today, WeekFields.of(Locale.getDefault()).firstDayOfWeek)
             val weekSessions = sessionsInWeek(sessions, weekStart, zone)
