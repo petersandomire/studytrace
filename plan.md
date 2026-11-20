@@ -68,10 +68,10 @@ Move tasks here when they are merged. Record AI assistance for each task as requ
 | [T-03] | Navigation Setup                       | 10/28     | !4            | None                                     |
 | [T-04] | ViewModel                              | 10/29     | !13           | Implemented first, used gemini for debug |
 | [T-07] | Polish UX                              | 11/19     | -             | [owner to fill in]                       |
-| [T-08] | Shared Session Code                    | 11/10     | !26           | [owner to fill in]                       |
+| [T-08] | Shared Session Code                    | 11/10     | !26           | Gemini to review the Session model and suggest the timer fields; cited in the code                     |
 | [T-09] | Timer Notification                     | 11/10     | !22, !23      | [owner to fill in]                       |
 | [T-10] | Session Workflow                       | 11/10     | !24           | None                                     |
-| [T-11] | Room-database                          | 11/10     | !26           | [owner to fill in]                       |
+| [T-11] | Room-database                          | 11/10     | !26           | Gemini used for the Room entity, DAO, and repository setup                      |
 | [T-12] | Session-database                       | 11/10     | !29           | [owner to fill in]                       |
 | [T-18] | Timer with time selection              | 11/10     | !22           | [owner to fill in]                       |
 | [T-21] | Screen 1 - Profile                     | 11/19     | !36, !45      | None                                     |
