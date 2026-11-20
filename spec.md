@@ -14,7 +14,7 @@
 
 **Problem:** Many students struggle to be efficient, organized, and focused while pursuing their education. These are crucial skills needed to exceed at a high academic level.
 
-**Solution:** [What will the app do about it? Which mobile capabilities does it rely on, such as location, camera, notifications, or offline use?]
+**Solution:**
 
 The StudyTrace application helps students stay organized by using a calendar and creating notifications for when assignments/tasks should be completed. Since phones are a distraction during study sessions, the app uses a built-in timer to keep the student focused. The user can then log the work they completed during their session by uploading pictures of their work. This allows the user to see how long they are completing their studies. The student can then find new study methods that reduce their time to complete similar tasks, so their efficiency can improve. 
 
