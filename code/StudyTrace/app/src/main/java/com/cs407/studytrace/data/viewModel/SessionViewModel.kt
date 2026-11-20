@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.cs407.studytrace.Helpers.TimerNotificationHelper
 import com.cs407.studytrace.data.local.AppDatabase
+import com.cs407.studytrace.data.model.Session
+import com.cs407.studytrace.data.repository.SessionRepository
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -37,7 +39,8 @@ data class SessionState(
  */
 class SessionViewModel(application: Application) : AndroidViewModel(application) {
     // The user's unique repository
-    private val repository: SessionRepository = SessionRepository(AppDatabase.getDatabase(application).sessionDao(), application)
+    private val repository: SessionRepository =
+        SessionRepository(AppDatabase.getDatabase(application).sessionDao(), application)
 
     // Update UI state via stateflow
     private val _uiState = MutableStateFlow(SessionState())

@@ -1,6 +1,8 @@
 package com.cs407.studytrace.data
 
 import androidx.lifecycle.ViewModel
+import com.cs407.studytrace.data.model.Course
+import com.cs407.studytrace.data.model.StudyTraceData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 

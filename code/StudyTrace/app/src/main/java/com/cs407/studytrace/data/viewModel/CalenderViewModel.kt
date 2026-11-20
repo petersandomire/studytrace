@@ -6,7 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.cs407.studytrace.Helpers.CalendarNotificationHelper
 import com.cs407.studytrace.data.local.CalenderData.CalendarEventEntity
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
-import com.cs407.studytrace.ui.placeholderCourses
+import com.cs407.studytrace.data.model.Session
+import com.cs407.studytrace.data.repository.CalenderRepository
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

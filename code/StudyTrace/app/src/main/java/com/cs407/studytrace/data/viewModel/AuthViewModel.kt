@@ -1,16 +1,15 @@
 package com.cs407.studytrace.data
 
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cs407.studytrace.Helpers.AuthError
+import com.cs407.studytrace.data.repository.AuthError
 import com.cs407.studytrace.Helpers.AuthenticatedUser
 import com.cs407.studytrace.Helpers.EmailResult
 import com.cs407.studytrace.Helpers.PasswordResult
-import com.cs407.studytrace.Helpers.authRepository
+import com.cs407.studytrace.data.repository.authRepository
 import com.cs407.studytrace.Helpers.checkPassword
 import com.cs407.studytrace.Helpers.emailChecker
 
