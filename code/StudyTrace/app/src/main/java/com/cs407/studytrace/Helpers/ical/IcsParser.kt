@@ -1,4 +1,4 @@
-package com.cs407.studytrace.Helpers
+package com.cs407.studytrace.Helpers.ical
 
 import java.time.LocalDate
 import java.time.LocalDateTime

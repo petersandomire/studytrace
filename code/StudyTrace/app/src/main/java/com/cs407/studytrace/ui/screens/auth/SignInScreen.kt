@@ -56,9 +56,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.cs407.studytrace.Helpers.AuthError
+import com.cs407.studytrace.data.repository.AuthError
 import com.cs407.studytrace.R
-import com.cs407.studytrace.data.AuthViewModel
+import com.cs407.studytrace.data.viewModel.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

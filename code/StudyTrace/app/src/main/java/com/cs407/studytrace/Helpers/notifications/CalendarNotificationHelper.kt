@@ -1,4 +1,4 @@
-package com.cs407.studytrace.Helpers
+package com.cs407.studytrace.Helpers.notifications
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -7,10 +7,6 @@ import android.os.Build
 import com.cs407.studytrace.MainActivity
 import android.app.PendingIntent
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
-import com.cs407.studytrace.R
-import android.provider.Settings
-import org.hamcrest.core.SubstringMatcher
 
 
 /**

@@ -23,8 +23,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.cs407.studytrace.data.AuthViewModel
-import com.cs407.studytrace.data.SessionViewModel
+import com.cs407.studytrace.data.viewModel.AuthViewModel
+import com.cs407.studytrace.data.viewModel.SessionViewModel
 import com.cs407.studytrace.ui.screens.auth.SignInScreen
 import com.cs407.studytrace.ui.screens.auth.SignUpScreen
 import com.cs407.studytrace.ui.screens.calendar.CalendarScreen

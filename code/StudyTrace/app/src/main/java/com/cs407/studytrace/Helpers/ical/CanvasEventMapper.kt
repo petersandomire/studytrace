@@ -1,4 +1,4 @@
-package com.cs407.studytrace.Helpers
+package com.cs407.studytrace.Helpers.ical
 
 import com.cs407.studytrace.data.local.CalenderData.CalendarEventEntity
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
@@ -11,7 +11,7 @@ object CanvasEventMapper{
     private val ExamWords  = Regex("""\b(exam|midterm|quiz)\b""", RegexOption.IGNORE_CASE)
 
     // Turns a parsed iCal event into a Room row: splits off the [COURSE] tag and guesses ASSIGNMENT/EXAM/EVENT.
-    fun toEntity(event : IcsEvent,userId: String,fetchedAt:Long): CalendarEventEntity{
+    fun toEntity(event : IcsEvent, userId: String, fetchedAt:Long): CalendarEventEntity{
         val suffix = CouserSuffix.find(event.summary)
         val title =(if(suffix != null) event.summary.removeRange(suffix.range) else event.summary).trim()
         return CalendarEventEntity(

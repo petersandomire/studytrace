@@ -1,9 +1,9 @@
-package com.cs407.studytrace.data
+package com.cs407.studytrace.data.viewModel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.cs407.studytrace.Helpers.CalendarNotificationHelper
+import com.cs407.studytrace.Helpers.notifications.CalendarNotificationHelper
 import com.cs407.studytrace.data.local.CalenderData.CalendarEventEntity
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
 import com.cs407.studytrace.data.model.Session

@@ -1,9 +1,9 @@
-package com.cs407.studytrace.data
+package com.cs407.studytrace.data.viewModel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.cs407.studytrace.Helpers.TimerNotificationHelper
+import com.cs407.studytrace.Helpers.notifications.TimerNotificationHelper
 import com.cs407.studytrace.data.local.AppDatabase
 import com.cs407.studytrace.data.model.Session
 import com.cs407.studytrace.data.repository.SessionRepository

@@ -52,11 +52,11 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cs407.studytrace.R
-import com.cs407.studytrace.data.CourseStudyTime
-import com.cs407.studytrace.data.DashboardState
-import com.cs407.studytrace.data.DashboardViewModel
-import com.cs407.studytrace.data.Session
-import com.cs407.studytrace.data.UpcomingDeadline
+import com.cs407.studytrace.Helpers.CourseStudyTime
+import com.cs407.studytrace.data.viewModel.DashboardState
+import com.cs407.studytrace.data.viewModel.DashboardViewModel
+import com.cs407.studytrace.data.model.Session
+import com.cs407.studytrace.Helpers.UpcomingDeadline
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
 import com.cs407.studytrace.ui.placeholderCourseById

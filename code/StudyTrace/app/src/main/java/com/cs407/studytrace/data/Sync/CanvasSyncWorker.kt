@@ -3,7 +3,7 @@ package com.cs407.studytrace.data.Sync
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.cs407.studytrace.data.CalenderRepository
+import com.cs407.studytrace.data.repository.CalenderRepository
 import com.google.firebase.auth.FirebaseAuth
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException

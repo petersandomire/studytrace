@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.cs407.studytrace.data.Session
+import com.cs407.studytrace.data.model.Session
 import com.cs407.studytrace.data.local.AppDatabase
 import com.cs407.studytrace.data.local.toSessionEntity
 import com.google.android.gms.tasks.Task

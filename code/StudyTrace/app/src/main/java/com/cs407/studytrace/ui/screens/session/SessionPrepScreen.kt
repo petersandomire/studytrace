@@ -33,9 +33,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.cs407.studytrace.Helpers.TimerNotificationHelper
+import com.cs407.studytrace.Helpers.notifications.TimerNotificationHelper
 import com.cs407.studytrace.R
-import com.cs407.studytrace.data.SessionViewModel
+import com.cs407.studytrace.data.viewModel.SessionViewModel
 import com.cs407.studytrace.ui.placeholderCourses
 
 // Quick-pick lengths shown as chips above the hours/minutes fields
