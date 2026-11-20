@@ -81,8 +81,8 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 
 | Item | Detail |
 |------|--------|
-| Concept | [What the icon depicts and how it relates to the app] |
-| Colors | [e.g., primary and background colors, matching the app theme] |
+| Concept | The StudyTrace Icon contains a bookmark symbol surrounded by a timer ring symbol. These two symbols represent the time interval in which students complete their studies. This relates to our app because StudyTrace provides tools to support time management and organization for students. |
+| Colors | Bookmark - white<br>Ring - light green for time passed,olive green for time remaining, yellow for current time,<br>Background - olive green |
 | Source files | [e.g., `docs/assets/icon/foreground.svg`] |
 | 512 × 512 PNG | `docs/assets/icon/icon.png` |
 | Generated resources | [Where the generated icon files are in `code/`, e.g., `app/src/main/res/mipmap-*`] |
@@ -92,7 +92,8 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 | State Holder (e.g., ViewModel) | UI State It Exposes | Events It Handles |
 |--------------------------------|---------------------|-------------------|
 | AuthViewModel | Manages and authenticates accounts | User sign-in / sign-out |
-| CourseViewModel | Manages courses with their relevant sessions | Saving and associating a coursw with a session |
+| CourseViewModel | Manages courses with their relevant sessions | Saving and associating a course with a session |
+| CalendarViewModel | Manages the dates/deadlines of sessions, assignments, and exams. Associates completed sessions with correct dates. |UI state of calendar display, triggers deadline notification, syncs with Canvas .ics feed |
 | SessionViewModel | Manages session details and time | Sets timer with session, makes sure session persists outside of app  |
 | DashboardViewModel | Home: first name, this week's study time and goal progress, time per course, streak, assignments due soon, most recent session | Recounts when Home reopens |
 | ProfileViewModel | Profile: name, email, join date, weekly goal, study totals, Canvas status, saving state | Edit name, set weekly goal |
@@ -116,7 +117,8 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 |-----|---------|-------|
 | Firebase Auth | Sign up / sign in | Needs network to sign in |
 | Cloud Firestore | Store courses, sessions, folders | Offline sessions sync later via WorkManager |
-| Firebase Storage | Session photos (M3) | Planned |
+| Firebase Storage | Session photos (M3) | Implemented |
+| Canvas .ics feed | Syncs assignments/exams to dates | First Implementation Complete |
 
 ## 5. Tech Stack
 
