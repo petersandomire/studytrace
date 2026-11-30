@@ -233,4 +233,34 @@
     <string name="home_add_course_action">Add a course</string>
     <string name="session_no_courses">You don\'t have any courses yet. Add one from the Courses tab first.</string>
     <string name="session_add_course">Go to Courses</string>
+
+    <!-- Weekly recap (T-32) -->
+    <string name="recap_title">Weekly recap</string>
+    <string name="recap_open">See weekly recap</string>
+    <string name="recap_profile_row_body">Charts of your study time by course and day</string>
+    <string name="recap_this_week">This week</string>
+    <string name="recap_last_week">Last week</string>
+    <string name="recap_week_range">%1$s – %2$s</string>
+    <string name="recap_previous_week">Previous week</string>
+    <string name="recap_next_week">Next week</string>
+    <string name="recap_total_label">Time studied</string>
+    <string name="recap_days_studied">studied %1$d of 7 days</string>
+    <string name="recap_goal_progress">%1$d%% of your %2$dh weekly goal</string>
+    <string name="recap_more_than_before">%1$s more than the week before</string>
+    <string name="recap_less_than_before">%1$s less than the week before</string>
+    <string name="recap_same_as_before">Same as the week before</string>
+    <string name="recap_empty">No study time yet this week. Sessions you save will show up here.</string>
+    <string name="recap_empty_past">No study time this week.</string>
+    <string name="recap_by_course">Hours by course</string>
+    <string name="recap_by_day">Hours by day</string>
+    <string name="recap_chart_colors">Bar colors match the courses above.</string>
+    <string name="recap_course_value">%1$s · %2$d%%</string>
+    <string name="recap_course_description">%1$s: %2$s, %3$d percent of the week</string>
+    <string name="recap_chart_description">Hours by day. %1$s</string>
+    <string name="recap_day_description">%1$s: %2$s</string>
+    <string name="recap_day_none">no study time</string>
+    <string name="recap_hours_axis">%1$dh</string>
+    <string name="recap_best_day">Best day</string>
+    <string name="recap_best_day_value">%1$s · %2$s</string>
+    <string name="recap_daily_average">Daily average</string>
 </resources>

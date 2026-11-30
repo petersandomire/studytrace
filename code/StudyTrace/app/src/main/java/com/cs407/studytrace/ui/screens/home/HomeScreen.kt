@@ -84,6 +84,7 @@ fun HomeScreen(
     onOpenCourse: (courseId: String) -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenCourses: () -> Unit,
+    onOpenRecap: () -> Unit,
     // The user's courses, from the shared CourseViewModel
     courses: List<Course>,
     viewModel: DashboardViewModel = viewModel(),
@@ -121,7 +122,7 @@ fun HomeScreen(
             subtitle = stringResource(R.string.home_subtitle),
         )
 
-        WeeklyProgressCard(state, courses)
+        WeeklyProgressCard(state, courses, onOpenRecap)
 
         StartSessionCard(
             courses = courses,
@@ -150,7 +151,7 @@ fun HomeScreen(
 
 /** Progress ring for the weekly goal, this week's total, the streak, and time per course. */
 @Composable
-private fun WeeklyProgressCard(state: DashboardState, courses: List<Course>) {
+private fun WeeklyProgressCard(state: DashboardState, courses: List<Course>, onOpenRecap: () -> Unit) {
     // Goal progress as a whole-number percent
     val percent = (state.goalProgress * 100).toInt()
     val ringDescription = stringResource(R.string.home_goal_progress_description, percent)
@@ -231,6 +232,11 @@ private fun WeeklyProgressCard(state: DashboardState, courses: List<Course>) {
                 state.weekByCourse.forEach { courseTime ->
                     CourseTimeBar(courseTime, weekSeconds = state.weekSeconds, courses = courses)
                 }
+            }
+
+            // Opens the weekly recap charts (T-32)
+            TextButton(onClick = onOpenRecap, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.recap_open))
             }
         }
     }

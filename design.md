@@ -33,6 +33,7 @@ flowchart LR
 | Course Detail | See the course's total time and session count, start a session for that course, see assignments and exams due in the next 30 days from its linked Canvas course, and see its past sessions (newest first, with time studied and date). Edit or delete the course from the top bar. | AC-01, AC-02, AC-03 |
 | Calendar | See upcoming assignments, exams, and sessions by date (M3). | AC-02 |
 | Profile | See account details (name, email, join date) and edit the name; see study totals (this week, all time, sessions, day streak); set the weekly study goal used on Home; see whether Canvas is connected; sign out. Signing out keeps the user's data saved. | AC-03 |
+| Weekly Recap | Opened from Home's weekly card or from Profile. Step back week by week (to the week of the first session) and see the week's total, sessions, days studied, goal progress and change from the week before, a bar chart of hours by course, a stacked chart of hours by day, the best day and the daily average. | AC-01, AC-03 |
 | Session Prep | Pick a course, name what the session is for, and choose a length (25/45/60/90 minutes or custom hours and minutes). | AC-01, AC-03 |
 | Active Timer | Count down with a progress ring; pause, resume, or end the session. Back asks before discarding. | AC-01, QR-01 |
 | Photo Trace | Placeholder for capturing a photo of notes or a whiteboard (camera arrives in M3). | M3 photo capture |
@@ -53,6 +54,8 @@ flowchart TD
     end
     Courses --> CourseDetail["Course Detail"]
     Home --> Prep["Session Prep"]
+    Home --> Recap["Weekly Recap"]
+    Profile --> Recap
     CourseDetail --> Prep
     Prep --> Active["Active Timer"]
     Active --> Photo["Photo Trace"]
@@ -97,6 +100,7 @@ Also export a **512 × 512 px, 32-bit PNG** of the icon as `docs/assets/icon/ico
 | SessionViewModel | Manages session details and time | Sets timer with session, makes sure session persists outside of app  |
 | DashboardViewModel | Home: first name, this week's study time and goal progress, time per course, streak, assignments due soon, most recent session | Recounts when Home reopens |
 | ProfileViewModel | Profile: name, email, join date, weekly goal, study totals, Canvas status, saving state | Edit name, set weekly goal |
+| RecapViewModel | Weekly Recap: the chosen week's totals by course and by day, the week before's total, how far back the user can go, weekly goal | Previous/next week; recounts when the screen reopens |
 
 ## 4. Storage and Data
 

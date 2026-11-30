@@ -35,6 +35,7 @@ import com.cs407.studytrace.ui.screens.courses.CoursesScreen
 import com.cs407.studytrace.ui.screens.courses.courseLabel
 import com.cs407.studytrace.ui.screens.home.HomeScreen
 import com.cs407.studytrace.ui.screens.profile.ProfileScreen
+import com.cs407.studytrace.ui.screens.recap.RecapScreen
 import com.cs407.studytrace.ui.screens.session.ActiveSessionScreen
 import com.cs407.studytrace.ui.screens.session.SessionPhotoScreen
 import com.cs407.studytrace.ui.screens.session.SessionPrepScreen
@@ -115,6 +116,7 @@ fun StudyTraceApp() {
                         onOpenCourse = { courseId -> navController.navigate(CourseDetailRoute(courseId)) },
                         onOpenCalendar = { navController.navigateToTab(CalendarRoute) },
                         onOpenCourses = { navController.navigateToTab(CoursesRoute) },
+                        onOpenRecap = { navController.navigate(RecapRoute) },
                         courses = courseState.courses,
                         viewModel = viewModel(key = "dashboard-$uid"),
                     )
@@ -138,6 +140,7 @@ fun StudyTraceApp() {
                             navController.signOut()
                         },
                         onOpenCalendar = { navController.navigateToTab(CalendarRoute) },
+                        onOpenRecap = { navController.navigate(RecapRoute) },
                         // Keyed by user like the Calendar tab, so a saved tab state never shows the last account's profile
                         viewModel = viewModel(key = "profile-$uid"),
                     )
@@ -151,6 +154,14 @@ fun StudyTraceApp() {
                         onBack = { navController.popBackStack() },
                         onStartSession = { courseId -> navController.navigate(SessionRoute(courseId)) },
                         courseViewModel = navController.courseViewModel(entry),
+                    )
+                }
+
+                composable<RecapRoute> { entry ->
+                    val courseState by navController.courseViewModel(entry).uiState.collectAsStateWithLifecycle()
+                    RecapScreen(
+                        onBack = { navController.popBackStack() },
+                        courses = courseState.courses,
                     )
                 }
 
