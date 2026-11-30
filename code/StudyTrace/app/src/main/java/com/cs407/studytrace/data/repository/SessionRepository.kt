@@ -14,15 +14,15 @@ import kotlinx.coroutines.withTimeout
 import android.content.Context
 import com.cs407.studytrace.data.Sync.SyncScheduler
 import com.cs407.studytrace.data.model.Session
-import com.google.firebase.auth.FirebaseAuth
 class SessionRepository(
     private val sessionDao: SessionDao,
     private val context: Context,
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
-    fun getSessions(courseId: String): Flow<List<Session>> {
-        refreshSessionsFromFirestore(courseId)
-        return sessionDao.getSessionsByCourse(courseId).map { entities ->
+    /** One user's sessions for one course. Also refreshes them from Firestore. */
+    fun getSessions(courseId: String, userId: String): Flow<List<Session>> {
+        refreshSessionsFromFirestore(courseId, userId)
+        return sessionDao.getSessionsByCourse(userId, courseId).map { entities ->
             entities.map { it.toSession() }
         }
     }
@@ -114,13 +114,13 @@ class SessionRepository(
         }
     }
 
-    private fun refreshSessionsFromFirestore(courseId: String) {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+    private fun refreshSessionsFromFirestore(courseId: String, userId: String) {
+        if (userId.isBlank()) return
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val snapshot = firestore.collection("Session")
                     .whereEqualTo("courseId", courseId)
-                    .whereEqualTo("userId", uid)                          // ADD
+                    .whereEqualTo("userId", userId)
                     .get()
                     .await()
 

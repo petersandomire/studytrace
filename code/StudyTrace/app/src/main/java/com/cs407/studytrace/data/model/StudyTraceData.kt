@@ -16,7 +16,11 @@ data class Course(
     val color: Int = 0,
     // Question: Do I even need this?
     val ownerId: String = "",
-    val createdAt: String = ""
+    val createdAt: String = "",
+    // Optional full title shown under the short name, e.g. "Foundations of Mobile Systems"
+    val courseTitle: String = "",
+    // Canvas course tag this course is linked to, so its assignments and exams show on the course page
+    val canvasLabel: String = ""
 )
 
 data class Session(

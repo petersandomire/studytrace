@@ -21,6 +21,9 @@ Refer to criteria by ID; do not restate them here. Every must-have criterion nee
 | AC-01 | Unit (JUnit 4) | `SessionFormatTest.sixtyMinuteTimerStoppedAt40MinutesLeft_records20Minutes` | Not run yet | |
 | AC-01 | Manual | From Home, start a 60 min session. Tap End session when the timer shows 40:00 and continue past the photo step: the review shows 20:00 time studied. Save: the course's Past sessions list shows "20:00 session". | Not run yet | |
 | AC-03 | Manual | Start a session for MATH 240, end it and save it: the app opens MATH 240 with the new session at the top of Past sessions. Open CS 300 from Courses: that session is not listed there. | Not run yet | |
+| AC-03 | Unit (JUnit 4) | `CourseRulesTest` (course name checks, duplicate names, time and sessions per course, Canvas deadlines per course) | Pass | 11/30 |
+| AC-03 | Manual | On Courses, add CS 407 and MATH 240. Start, end and save a session for CS 407: it shows under CS 407 only, and CS 407's session count goes up. Sign out, sign in as a second account on the same phone and add a course also named CS 407: none of the first account's sessions show. | Not run yet | |
+| AC-03 | Manual | Delete MATH 240 from its menu on Courses: the dialog says how many sessions will be deleted, and after confirming, the course and its time are gone from Courses and Home. | Not run yet | |
 
 *Method:* Unit · UI (automated) · Manual. Name the test framework in each test entry or in [design.md](../design.md#5-tech-stack).
 

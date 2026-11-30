@@ -15,8 +15,13 @@ abstract class SessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertSessions(sessions: List<SessionEntity>)
 
-    @Query("SELECT * FROM sessions WHERE courseId = :courseId AND deleted = 0 ORDER BY startedAtMillis DESC")
-    abstract fun getSessionsByCourse(courseId: String): Flow<List<SessionEntity>>
+    // Filtered by user too, so another account's sessions on the same phone never show up under this course
+    @Query("SELECT * FROM sessions WHERE userId = :userId AND courseId = :courseId AND deleted = 0 ORDER BY startedAtMillis DESC")
+    abstract fun getSessionsByCourse(userId: String, courseId: String): Flow<List<SessionEntity>>
+
+    // Used when a course is deleted: removes that course's sessions from the phone
+    @Query("DELETE FROM sessions WHERE userId = :userId AND courseId = :courseId")
+    abstract suspend fun deleteSessionsForCourse(userId: String, courseId: String)
 
     @Query("SELECT * FROM sessions WHERE courseId = :courseId ORDER BY startedAtMillis DESC")
     abstract suspend fun getSessionsByCourseOnce(courseId: String): List<SessionEntity>

@@ -8,6 +8,7 @@ import com.cs407.studytrace.data.local.AppDatabase
 import com.cs407.studytrace.data.model.Session
 import com.cs407.studytrace.data.repository.SessionRepository
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +50,9 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
     // CITE Google Gemini suggested using a timerJob to indicate when the timer needs to be safely reset
     private var timerJob: Job? = null
 
+    // The course list being watched, so reopening a course doesn't start a second copy
+    private var sessionsJob: Job? = null
+
     // Create a notificationHelper that posts the notifications
     private val timerWorker: TimerNotificationHelper = TimerNotificationHelper(getApplication())
 
@@ -69,16 +73,27 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
             return
         }
 
-        viewModelScope.launch {
+        // Only show the signed-in user's sessions, even if other accounts used this phone
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+        if (userId.isNullOrBlank()) {
+            _uiState.value = _uiState.value.copy(error = "No user was signed in while loading sessions in SessionViewModel!")
+            return
+        }
+
+        sessionsJob?.cancel()
+        sessionsJob = viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
                 // Fetch the sessions from the course from newest to oldest
-                repository.getSessions(courseId).collect { sessionList ->
+                repository.getSessions(courseId, userId).collect { sessionList ->
                     _uiState.value = _uiState.value.copy(
                         sessions = sessionList.sortedByDescending { it.startedAtMillis },
                         isLoading = false
                     )
                 }
+            } catch (e: CancellationException) {
+                // Stopped on purpose (a newer loadSessions call took over), not an error
+                throw e
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(error = e.message, isLoading = false)
             }
