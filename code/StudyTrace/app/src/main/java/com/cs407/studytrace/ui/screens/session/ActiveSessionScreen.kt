@@ -21,16 +21,19 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -59,6 +62,14 @@ fun ActiveSessionScreen(
     var finished by rememberSaveable { mutableStateOf(false) }
     val courseCode = placeholderCourseById(courseId)?.code ?: courseId
     val isPaused = !uiState.timerRunning && uiState.secondsRemaining > 0
+    val live = uiState.live
+    val canControl = live == null || live.canControl
+    val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(Unit) {
+        sessionViewModel.liveEvent.collect { event -> snackbar.showSnackbar(event.message(context)) }
+    }
 
     KeepScreenOn()
     // The system Back button asks before throwing the session away
@@ -77,6 +88,7 @@ fun ActiveSessionScreen(
         navigationIcon = Icons.Filled.Close,
         navigationLabel = stringResource(R.string.session_close),
         onNavigate = { showDiscardDialog = true },
+        snackbarHostState = snackbar,
     ) {
         // Course code and session title
         Column(
@@ -139,6 +151,16 @@ fun ActiveSessionScreen(
             }
         }
 
+        if (live != null) {
+            live.people.forEach { person ->
+                ParticipantRow(
+                    person = person,
+                    live = live,
+                    onControlChange = { allowed -> sessionViewModel.setControl(person.uid, allowed) },
+                )
+            }
+        }
+
         // Pause/Resume and End session buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -147,7 +169,8 @@ fun ActiveSessionScreen(
             // Pause while running, Resume while paused
             if (uiState.timerRunning) {
                 FilledTonalButton(
-                    onClick = { sessionViewModel.pauseTimer() },
+                    onClick = { sessionViewModel.onPauseTapped() },
+                    enabled = canControl && !uiState.liveBusy,
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -159,8 +182,8 @@ fun ActiveSessionScreen(
                 }
             } else {
                 FilledTonalButton(
-                    onClick = { sessionViewModel.resumeTimer() },
-                    enabled = uiState.secondsRemaining > 0,
+                    onClick = { sessionViewModel.onResumeTapped() },
+                    enabled = canControl && !uiState.liveBusy && uiState.secondsRemaining > 0,
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -177,10 +200,16 @@ fun ActiveSessionScreen(
                 onClick = {
                     if (!finished) {
                         finished = true
-                        sessionViewModel.pauseTimer()
-                        // Read the latest values straight from the ViewModel
-                        val state = sessionViewModel.uiState.value
-                        onFinished(state.ringSeconds, studiedSeconds(state.ringSeconds, state.secondsRemaining))
+                        if (live != null) {
+                            val ringSeconds = sessionViewModel.uiState.value.ringSeconds
+                            val studied = sessionViewModel.leaveLiveSession()
+                            onFinished(ringSeconds, studied)
+                        } else {
+                            sessionViewModel.pauseTimer()
+                            // Read the latest values straight from the ViewModel
+                            val state = sessionViewModel.uiState.value
+                            onFinished(state.ringSeconds, studiedSeconds(state.ringSeconds, state.secondsRemaining))
+                        }
                     }
                 },
                 shape = RoundedCornerShape(8.dp),
@@ -190,8 +219,16 @@ fun ActiveSessionScreen(
             ) {
                 Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.session_end))
+                Text(stringResource(if (live != null) R.string.live_leave_session else R.string.session_end))
             }
+        }
+
+        if (live != null && !live.canControl) {
+            Text(
+                stringResource(R.string.live_no_control, live.hostName),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 

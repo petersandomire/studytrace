@@ -15,6 +15,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -36,6 +38,7 @@ fun SessionScaffold(
     navigationIcon: ImageVector,
     navigationLabel: String,
     onNavigate: () -> Unit,
+    snackbarHostState: SnackbarHostState?=null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
@@ -49,6 +52,7 @@ fun SessionScaffold(
                 },
             )
         },
+        snackbarHost= {snackbarHostState?.let { SnackbarHost(it) }},
     ) { innerPadding ->
         // Scrollable content that moves up when the keyboard opens
         Column(

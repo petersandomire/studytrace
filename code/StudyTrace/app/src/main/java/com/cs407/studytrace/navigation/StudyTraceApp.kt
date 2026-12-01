@@ -33,6 +33,7 @@ import com.cs407.studytrace.ui.screens.courses.CoursesScreen
 import com.cs407.studytrace.ui.screens.home.HomeScreen
 import com.cs407.studytrace.ui.screens.profile.ProfileScreen
 import com.cs407.studytrace.ui.screens.session.ActiveSessionScreen
+import com.cs407.studytrace.ui.screens.session.LobbyScreen
 import com.cs407.studytrace.ui.screens.session.SessionPhotoScreen
 import com.cs407.studytrace.ui.screens.session.SessionPrepScreen
 import com.cs407.studytrace.ui.screens.session.SessionReviewScreen
@@ -156,7 +157,20 @@ fun StudyTraceApp() {
                         onStart = { courseId, title, startedAtMillis ->
                             navController.navigate(ActiveSessionRoute(courseId, title, startedAtMillis))
                         },
+                        onOpenLobby = { courseId, code -> navController.navigate(LobbyRoute(courseId, code)) },
                         onBack = { navController.popBackStack() },
+                    )
+                }
+                composable<LobbyRoute> { entry ->
+                    val route = entry.toRoute<LobbyRoute>()
+                    LobbyScreen(
+                        onStarted = { title, startedAtMillis ->
+                            navController.navigate(ActiveSessionRoute(route.courseId, title, startedAtMillis)) {
+                                popUpTo<LobbyRoute> { inclusive = true }
+                            }
+                        },
+                        onLeft = { navController.leaveSession() },
+                        sessionViewModel = navController.sessionFlowViewModel(entry),
                     )
                 }
                 composable<ActiveSessionRoute> { entry ->

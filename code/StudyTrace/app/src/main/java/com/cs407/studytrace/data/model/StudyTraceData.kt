@@ -32,7 +32,9 @@ data class Session(
     // Jiho said this should be a list of the Photo URLs returned by the Firebase Storage
     val photoUrls: List<String> = emptyList(),
     val lastUpdatedAt: Long = 0,
-    val deleted: Boolean = false
+    val deleted: Boolean = false,
+    val jointCode: String="",
+    val partnerNames: List<String> =emptyList(),
 )
 
 data class Folder(
@@ -41,6 +43,7 @@ data class Folder(
     val folderName: String = "",
     val createdAt: String = ""
 )
+
 
 class StudyTraceData {
     // Get the Firestore database
