@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cs407.studytrace.R
 import com.cs407.studytrace.data.viewModel.SessionViewModel
-import com.cs407.studytrace.ui.placeholderCourseById
 
 /**
  * Second step: the running countdown. Pause/Resume and End session drive SessionViewModel.
@@ -49,7 +48,8 @@ import com.cs407.studytrace.ui.placeholderCourseById
  */
 @Composable
 fun ActiveSessionScreen(
-    courseId: String,
+    // Name of the course this session is for, shown above the timer
+    courseName: String,
     title: String,
     onFinished: (plannedSeconds: Int, studiedSeconds: Int) -> Unit,
     onDiscard: () -> Unit,
@@ -60,7 +60,7 @@ fun ActiveSessionScreen(
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     // Stops the screen from moving on twice (e.g. tapping End right as the timer reaches 0:00)
     var finished by rememberSaveable { mutableStateOf(false) }
-    val courseCode = placeholderCourseById(courseId)?.code ?: courseId
+    val courseCode = courseName
     val isPaused = !uiState.timerRunning && uiState.secondsRemaining > 0
     val live = uiState.live
     val canControl = live == null || live.canControl

@@ -37,7 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cs407.studytrace.Helpers.notifications.TimerNotificationHelper
 import com.cs407.studytrace.R
 import com.cs407.studytrace.data.viewModel.SessionViewModel
-import com.cs407.studytrace.ui.placeholderCourses
+import com.cs407.studytrace.data.model.Course
 
 // Quick-pick lengths shown as chips above the hours/minutes fields
 private val presetMinutes = listOf(25, 45, 60, 90)
@@ -51,17 +51,21 @@ private enum class PrepMode { Solo, Host, Join }
 @Composable
 fun SessionPrepScreen(
     initialCourseId: String?,
+    // The user's courses, from the shared CourseViewModel
+    courses: List<Course>,
     onStart: (courseId: String, title: String, startedAtMillis: Long) -> Unit,
     onOpenLobby: (courseId: String, code: String) -> Unit,
     onBack: () -> Unit,
+    onOpenCourses: () -> Unit,
     sessionViewModel: SessionViewModel = viewModel(),
 ) {
     val uiState by sessionViewModel.uiState.collectAsStateWithLifecycle()
 
     // Form fields (kept when the screen rotates)
-    var selectedCourseId by rememberSaveable {
-        mutableStateOf(initialCourseId ?: placeholderCourses.firstOrNull()?.id)
-    }
+    var pickedCourseId by rememberSaveable { mutableStateOf(initialCourseId) }
+    // The chosen course, or the first course if none was chosen (or the chosen one was deleted)
+    val selectedCourseId = pickedCourseId?.takeIf { id -> courses.any { it.courseId == id } }
+        ?: courses.firstOrNull()?.courseId
     var focusText by rememberSaveable { mutableStateOf("") }
     var hoursText by rememberSaveable { mutableStateOf("0") }
     var minutesText by rememberSaveable { mutableStateOf("25") }
@@ -119,16 +123,28 @@ fun SessionPrepScreen(
 
         // Course
         SessionSectionLabel(stringResource(R.string.session_course_label))
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            placeholderCourses.forEach { course ->
-                FilterChip(
-                    selected = course.id == selectedCourseId,
-                    onClick = { selectedCourseId = course.id },
-                    label = { Text(course.code) },
-                )
+        if (courses.isEmpty()) {
+            // A session has to belong to a course, so send the user to add one first
+            Text(
+                stringResource(R.string.session_no_courses),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = onOpenCourses) {
+                Text(stringResource(R.string.session_add_course))
+            }
+        } else {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                courses.forEach { course ->
+                    FilterChip(
+                        selected = course.courseId == selectedCourseId,
+                        onClick = { pickedCourseId = course.courseId },
+                        label = { Text(course.courseName) },
+                    )
+                }
             }
         }
 

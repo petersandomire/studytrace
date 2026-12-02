@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Flag
@@ -83,6 +84,7 @@ private val goalPresetHours = listOf(5, 10, 15, 20)
 fun ProfileScreen(
     onSignOut: () -> Unit,
     onOpenCalendar: () -> Unit,
+    onOpenRecap: () -> Unit,
     viewModel: ProfileViewModel = viewModel(),
 ) {
     // Profile data and one-time messages from ProfileViewModel
@@ -146,6 +148,18 @@ fun ProfileScreen(
                 label = stringResource(R.string.profile_stat_streak),
                 value = state.streakDays.toString(),
                 modifier = Modifier.weight(1f),
+            )
+        }
+
+        // Opens the weekly recap charts (T-32)
+        OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+            ListItem(
+                modifier = Modifier.clickable(onClick = onOpenRecap),
+                headlineContent = { Text(stringResource(R.string.recap_title)) },
+                supportingContent = { Text(stringResource(R.string.recap_profile_row_body)) },
+                leadingContent = { Icon(Icons.Outlined.BarChart, contentDescription = null) },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             )
         }
 

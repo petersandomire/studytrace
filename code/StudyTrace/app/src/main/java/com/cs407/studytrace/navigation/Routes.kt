@@ -23,6 +23,7 @@ import kotlinx.serialization.Serializable
 
 // Screens pushed on top of the tabs (bottom bar hidden)
 @Serializable data class CourseDetailRoute(val courseId: String)
+@Serializable data object RecapRoute   // weekly recap charts (T-32)
 
 // Study session flow (T-10): prep -> active timer -> photo -> review.
 // SessionRoute is the prep screen; the later steps share its SessionViewModel.
