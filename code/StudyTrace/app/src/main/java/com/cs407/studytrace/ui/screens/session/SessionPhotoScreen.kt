@@ -52,6 +52,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -60,6 +64,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.cs407.studytrace.R
+import com.cs407.studytrace.ui.components.ErrorMessage
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -117,6 +122,7 @@ fun SessionPhotoScreen(
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     var capturedPhotoPath by rememberSaveable { mutableStateOf<String?>(null) }
     var isCapturing by remember { mutableStateOf(false) }
+    var errorMessageRes by rememberSaveable { mutableStateOf<Int?>(null) }
 
     // CameraX ImageCapture use case to take photos
     val imageCapture = remember { ImageCapture.Builder().build() }
@@ -176,6 +182,7 @@ fun SessionPhotoScreen(
                                         imageCapture
                                     )
                                 } catch (_: Exception) {
+                                    errorMessageRes = R.string.session_photo_camera_error
                                 }
                             }, ContextCompat.getMainExecutor(ctx))
                             previewView
@@ -227,11 +234,24 @@ fun SessionPhotoScreen(
                 }
 
                 if (isCapturing) {
+                    val capturingDescription = stringResource(R.string.session_photo_capturing)
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .semantics {
+                                contentDescription = capturingDescription
+                                liveRegion = LiveRegionMode.Polite
+                            },
                     )
                 }
             }
+        }
+
+        errorMessageRes?.let { resId ->
+            ErrorMessage(
+                message = stringResource(resId),
+                onDismiss = { errorMessageRes = null },
+            )
         }
 
         // Action buttons: Take Photo vs Retake Photo
@@ -239,16 +259,19 @@ fun SessionPhotoScreen(
             OutlinedButton(
                 onClick = {
                     if (hasCameraPermission && !isCapturing) {
+                        errorMessageRes = null
                         isCapturing = true
                         takePhoto(
                             context = context,
                             imageCapture = imageCapture,
                             onPhotoSaved = { path ->
                                 isCapturing = false
+                                errorMessageRes = null
                                 capturedPhotoPath = path
                             },
                             onError = {
                                 isCapturing = false
+                                errorMessageRes = R.string.session_photo_capture_error
                             }
                         )
                     }
@@ -265,6 +288,7 @@ fun SessionPhotoScreen(
             OutlinedButton(
                 onClick = {
                     // Discard photo and open camera again
+                    errorMessageRes = null
                     capturedPhotoPath?.let { File(it).delete() }
                     capturedPhotoPath = null
                 },

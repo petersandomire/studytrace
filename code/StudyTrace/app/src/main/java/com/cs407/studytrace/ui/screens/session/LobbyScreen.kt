@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -47,6 +49,8 @@ import com.cs407.studytrace.data.model.Participant
 import com.cs407.studytrace.data.viewModel.LiveEvent
 import com.cs407.studytrace.data.viewModel.LiveUi
 import com.cs407.studytrace.data.viewModel.SessionViewModel
+import com.cs407.studytrace.ui.components.ErrorMessage
+import com.cs407.studytrace.ui.components.LoadingIndicator
 
 @Composable
 fun LobbyScreen(
@@ -82,7 +86,24 @@ fun LobbyScreen(
         snackbarHostState = snackbar,
     ) {
         if (live == null) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            val error = uiState.error
+            if (error != null) {
+                ErrorMessage(
+                    message = error,
+                    onDismiss = { sessionViewModel.clearError() },
+                )
+                OutlinedButton(
+                    onClick = leave,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                ) {
+                    Text(stringResource(R.string.lobby_leave))
+                }
+            } else {
+                LoadingIndicator(message = stringResource(R.string.lobby_loading))
+            }
         } else {
             SessionSectionLabel(stringResource(R.string.lobby_share_label))
             Text(
@@ -118,7 +139,10 @@ fun LobbyScreen(
                 )
             }
             uiState.error?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                ErrorMessage(
+                    message = it,
+                    onDismiss = { sessionViewModel.clearError() },
+                )
             }
             if (live.amHost) {
                 Button(
@@ -129,7 +153,17 @@ fun LobbyScreen(
                         .fillMaxWidth()
                         .height(48.dp),
                 ) {
-                    Text(stringResource(R.string.lobby_start))
+                    if (uiState.liveBusy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.lobby_starting))
+                    } else {
+                        Text(stringResource(R.string.lobby_start))
+                    }
                 }
             } else {
                 Text(

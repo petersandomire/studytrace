@@ -110,7 +110,8 @@ fun StudyTraceApp() {
                 composable<HomeRoute> { entry ->
                     // Keyed by user so each account gets its own dashboard
                     val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
-                    val courseState by navController.courseViewModel(entry).uiState.collectAsStateWithLifecycle()
+                    val courseVm = navController.courseViewModel(entry)
+                    val courseState by courseVm.uiState.collectAsStateWithLifecycle()
                     HomeScreen(
                         onStartSession = { courseId -> navController.navigate(SessionRoute(courseId)) },
                         onOpenProfile = { navController.navigateToTab(ProfileRoute) },
@@ -119,6 +120,9 @@ fun StudyTraceApp() {
                         onOpenCourses = { navController.navigateToTab(CoursesRoute) },
                         onOpenRecap = { navController.navigate(RecapRoute) },
                         courses = courseState.courses,
+                        coursesLoading = courseState.isLoading,
+                        coursesLoadFailed = courseState.loadFailed,
+                        onRetryCourses = courseVm::retry,
                         viewModel = viewModel(key = "dashboard-$uid"),
                     )
                 }
@@ -171,10 +175,14 @@ fun StudyTraceApp() {
                 // belongs to the prep screen, so the running timer carries across the screens.
                 composable<SessionRoute> { entry ->
                     val route = entry.toRoute<SessionRoute>()
-                    val courseState by navController.courseViewModel(entry).uiState.collectAsStateWithLifecycle()
+                    val courseVm = navController.courseViewModel(entry)
+                    val courseState by courseVm.uiState.collectAsStateWithLifecycle()
                     SessionPrepScreen(
                         initialCourseId = route.courseId,
                         courses = courseState.courses,
+                        coursesLoading = courseState.isLoading,
+                        coursesLoadFailed = courseState.loadFailed,
+                        onRetryCourses = courseVm::retry,
                         onStart = { courseId, title, startedAtMillis ->
                             navController.navigate(ActiveSessionRoute(courseId, title, startedAtMillis))
                         },

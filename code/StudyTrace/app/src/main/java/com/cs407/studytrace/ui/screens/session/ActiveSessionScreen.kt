@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cs407.studytrace.R
 import com.cs407.studytrace.data.viewModel.SessionViewModel
+import com.cs407.studytrace.ui.components.ErrorMessage
 
 /**
  * Second step: the running countdown. Pause/Resume and End session drive SessionViewModel.
@@ -117,6 +119,8 @@ fun ActiveSessionScreen(
             )
         }
 
+        val timerRingDesc = stringResource(R.string.session_timer_ring_description, sessionViewModel.formatTime())
+
         // CITE (from Nick's SessionScreen): Google Gemini suggested using a Box to hold the progress ring
         Box(
             contentAlignment = Alignment.Center,
@@ -134,7 +138,9 @@ fun ActiveSessionScreen(
                         0f
                     }
                 },
-                modifier = Modifier.matchParentSize(),
+                modifier = Modifier
+                    .matchParentSize()
+                    .semantics { contentDescription = timerRingDesc },
                 strokeWidth = 10.dp,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 strokeCap = StrokeCap.Round,
@@ -172,6 +178,13 @@ fun ActiveSessionScreen(
             }
         }
 
+        uiState.error?.let { error ->
+            ErrorMessage(
+                message = error,
+                onDismiss = { sessionViewModel.clearError() },
+            )
+        }
+
         // Pause/Resume and End session buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -187,7 +200,11 @@ fun ActiveSessionScreen(
                         .weight(1f)
                         .height(48.dp),
                 ) {
-                    Icon(Icons.Filled.Pause, contentDescription = null, modifier = Modifier.size(18.dp))
+                    if (uiState.liveBusy) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Filled.Pause, contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.session_pause))
                 }
@@ -200,7 +217,11 @@ fun ActiveSessionScreen(
                         .weight(1f)
                         .height(48.dp),
                 ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    if (uiState.liveBusy) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.session_resume))
                 }

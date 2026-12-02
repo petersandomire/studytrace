@@ -10,9 +10,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -47,6 +47,9 @@ import com.cs407.studytrace.data.model.Session
 import com.cs407.studytrace.data.viewModel.CourseState
 import com.cs407.studytrace.data.viewModel.CourseViewModel
 import com.cs407.studytrace.data.viewModel.SessionViewModel
+import com.cs407.studytrace.ui.components.EmptyState
+import com.cs407.studytrace.ui.components.ErrorMessage
+import com.cs407.studytrace.ui.components.LoadingIndicator
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
 import com.cs407.studytrace.ui.screens.home.DeadlineRow
 import com.cs407.studytrace.ui.screens.session.formatClock
@@ -100,12 +103,18 @@ fun CourseDetailScreen(
         },
     ) {
         when {
-            courseState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            courseState.isLoading -> LoadingIndicator(message = stringResource(R.string.course_loading))
+            courseState.loadFailed && course == null -> ErrorMessage(
+                message = stringResource(R.string.courses_load_error),
+                onRetry = courseViewModel::retry,
+            )
             // Deleted (maybe on another phone) or never existed
-            course == null -> Text(
-                stringResource(R.string.course_not_found),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            course == null -> EmptyState(
+                icon = Icons.Outlined.School,
+                title = stringResource(R.string.course_not_found_title),
+                message = stringResource(R.string.course_not_found),
+                actionLabel = stringResource(R.string.course_go_back),
+                onAction = onBack,
             )
             else -> CourseContent(
                 course = course,
@@ -113,6 +122,7 @@ fun CourseDetailScreen(
                 sessions = uiState.sessions,
                 sessionsLoading = uiState.isLoading,
                 sessionsError = uiState.error != null,
+                onRetrySessions = { sessionViewModel.loadSessions(courseId) },
                 onStartSession = { onStartSession(courseId) },
                 onLinkCanvas = { showEditDialog = true },
             )
@@ -155,6 +165,7 @@ private fun CourseContent(
     sessions: List<Session>,
     sessionsLoading: Boolean,
     sessionsError: Boolean,
+    onRetrySessions: () -> Unit,
     onStartSession: () -> Unit,
     onLinkCanvas: () -> Unit,
 ) {
@@ -209,16 +220,17 @@ private fun CourseContent(
     )
     // Loading, error, empty, or the list of past sessions
     when {
-        sessionsLoading -> CircularProgressIndicator(modifier = Modifier.padding(8.dp))
-        sessionsError -> Text(
-            stringResource(R.string.course_sessions_error),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
+        sessionsLoading -> LoadingIndicator(message = stringResource(R.string.course_sessions_loading))
+        sessionsError -> ErrorMessage(
+            message = stringResource(R.string.course_sessions_error),
+            onRetry = onRetrySessions,
         )
-        sessions.isEmpty() -> Text(
-            stringResource(R.string.course_no_sessions),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        sessions.isEmpty() -> EmptyState(
+            icon = Icons.Outlined.Timer,
+            title = stringResource(R.string.course_no_sessions_title),
+            message = stringResource(R.string.course_no_sessions),
+            actionLabel = stringResource(R.string.course_start_session),
+            onAction = onStartSession,
         )
         else -> sessions.forEach { session -> PastSessionRow(session) }
     }
