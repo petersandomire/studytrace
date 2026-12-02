@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -24,14 +25,17 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.cs407.studytrace.data.viewModel.AuthViewModel
+import com.cs407.studytrace.data.viewModel.CourseViewModel
 import com.cs407.studytrace.data.viewModel.SessionViewModel
 import com.cs407.studytrace.ui.screens.auth.SignInScreen
 import com.cs407.studytrace.ui.screens.auth.SignUpScreen
 import com.cs407.studytrace.ui.screens.calendar.CalendarScreen
 import com.cs407.studytrace.ui.screens.courses.CourseDetailScreen
 import com.cs407.studytrace.ui.screens.courses.CoursesScreen
+import com.cs407.studytrace.ui.screens.courses.courseLabel
 import com.cs407.studytrace.ui.screens.home.HomeScreen
 import com.cs407.studytrace.ui.screens.profile.ProfileScreen
+import com.cs407.studytrace.ui.screens.recap.RecapScreen
 import com.cs407.studytrace.ui.screens.session.ActiveSessionScreen
 import com.cs407.studytrace.ui.screens.session.SessionPhotoScreen
 import com.cs407.studytrace.ui.screens.session.SessionPrepScreen
@@ -102,20 +106,25 @@ fun StudyTraceApp() {
 
             // ---------------- Main app ----------------
             navigation<MainGraph>(startDestination = HomeRoute) {
-                composable<HomeRoute> {
+                composable<HomeRoute> { entry ->
                     // Keyed by user so each account gets its own dashboard
                     val uid = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
+                    val courseState by navController.courseViewModel(entry).uiState.collectAsStateWithLifecycle()
                     HomeScreen(
                         onStartSession = { courseId -> navController.navigate(SessionRoute(courseId)) },
                         onOpenProfile = { navController.navigateToTab(ProfileRoute) },
                         onOpenCourse = { courseId -> navController.navigate(CourseDetailRoute(courseId)) },
                         onOpenCalendar = { navController.navigateToTab(CalendarRoute) },
+                        onOpenCourses = { navController.navigateToTab(CoursesRoute) },
+                        onOpenRecap = { navController.navigate(RecapRoute) },
+                        courses = courseState.courses,
                         viewModel = viewModel(key = "dashboard-$uid"),
                     )
                 }
-                composable<CoursesRoute> {
+                composable<CoursesRoute> { entry ->
                     CoursesScreen(
                         onCourseClick = { courseId -> navController.navigate(CourseDetailRoute(courseId)) },
+                        courseViewModel = navController.courseViewModel(entry),
                     )
                 }
                 composable<CalendarRoute> {
@@ -131,6 +140,7 @@ fun StudyTraceApp() {
                             navController.signOut()
                         },
                         onOpenCalendar = { navController.navigateToTab(CalendarRoute) },
+                        onOpenRecap = { navController.navigate(RecapRoute) },
                         // Keyed by user like the Calendar tab, so a saved tab state never shows the last account's profile
                         viewModel = viewModel(key = "profile-$uid"),
                     )
@@ -143,6 +153,15 @@ fun StudyTraceApp() {
                         courseId = route.courseId,
                         onBack = { navController.popBackStack() },
                         onStartSession = { courseId -> navController.navigate(SessionRoute(courseId)) },
+                        courseViewModel = navController.courseViewModel(entry),
+                    )
+                }
+
+                composable<RecapRoute> { entry ->
+                    val courseState by navController.courseViewModel(entry).uiState.collectAsStateWithLifecycle()
+                    RecapScreen(
+                        onBack = { navController.popBackStack() },
+                        courses = courseState.courses,
                     )
                 }
 
@@ -151,18 +170,26 @@ fun StudyTraceApp() {
                 // belongs to the prep screen, so the running timer carries across the screens.
                 composable<SessionRoute> { entry ->
                     val route = entry.toRoute<SessionRoute>()
+                    val courseState by navController.courseViewModel(entry).uiState.collectAsStateWithLifecycle()
                     SessionPrepScreen(
                         initialCourseId = route.courseId,
+                        courses = courseState.courses,
                         onStart = { courseId, title, startedAtMillis ->
                             navController.navigate(ActiveSessionRoute(courseId, title, startedAtMillis))
                         },
                         onBack = { navController.popBackStack() },
+                        // No courses yet: close the session flow and open the Courses tab
+                        onOpenCourses = {
+                            navController.leaveSession()
+                            navController.navigateToTab(CoursesRoute)
+                        },
                     )
                 }
                 composable<ActiveSessionRoute> { entry ->
                     val route = entry.toRoute<ActiveSessionRoute>()
+                    val courseState by navController.courseViewModel(entry).uiState.collectAsStateWithLifecycle()
                     ActiveSessionScreen(
-                        courseId = route.courseId,
+                        courseName = courseLabel(route.courseId, courseState.courses),
                         title = route.title,
                         onFinished = { plannedSeconds, studiedSeconds ->
                             navController.navigate(
@@ -202,8 +229,10 @@ fun StudyTraceApp() {
                 }
                 composable<SessionReviewRoute> { entry ->
                     val route = entry.toRoute<SessionReviewRoute>()
+                    val courseState by navController.courseViewModel(entry).uiState.collectAsStateWithLifecycle()
                     SessionReviewScreen(
                         courseId = route.courseId,
+                        courseName = courseLabel(route.courseId, courseState.courses),
                         title = route.title,
                         startedAtMillis = route.startedAtMillis,
                         plannedSeconds = route.plannedSeconds,
@@ -260,6 +289,16 @@ private fun NavHostController.sessionFlowViewModel(entry: NavBackStackEntry): Se
 }
 
 
+
+/**
+ * The CourseViewModel shared by every screen in the main app (T-38). It belongs to the MainGraph
+ * back stack entry, so there is one course list per signed-in user, and it is cleared on sign out.
+ */
+@Composable
+private fun NavHostController.courseViewModel(entry: NavBackStackEntry): CourseViewModel {
+    val mainEntry = remember(entry) { getBackStackEntry<MainGraph>() }
+    return viewModel(viewModelStoreOwner = mainEntry)
+}
 
 /** Close the whole session flow (prep screen included) without saving. */
 private fun NavHostController.leaveSession() {

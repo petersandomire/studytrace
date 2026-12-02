@@ -59,8 +59,9 @@ import com.cs407.studytrace.data.model.Session
 import com.cs407.studytrace.Helpers.UpcomingDeadline
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
-import com.cs407.studytrace.ui.placeholderCourseById
-import com.cs407.studytrace.ui.placeholderCourses
+import com.cs407.studytrace.data.model.Course
+import com.cs407.studytrace.ui.screens.courses.courseLabel
+import com.cs407.studytrace.ui.screens.courses.displayColor
 import com.cs407.studytrace.ui.screens.session.SessionHeader
 import com.cs407.studytrace.ui.screens.session.SessionSectionLabel
 import com.cs407.studytrace.ui.screens.session.formatClock
@@ -82,12 +83,19 @@ fun HomeScreen(
     onOpenProfile: () -> Unit,
     onOpenCourse: (courseId: String) -> Unit,
     onOpenCalendar: () -> Unit,
+    onOpenCourses: () -> Unit,
+    onOpenRecap: () -> Unit,
+    // The user's courses, from the shared CourseViewModel
+    courses: List<Course>,
     viewModel: DashboardViewModel = viewModel(),
 ) {
     // Dashboard data from DashboardViewModel
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    // Course chosen in the start-session card
-    var selectedCourseId by rememberSaveable { mutableStateOf(placeholderCourses.firstOrNull()?.id) }
+    // Course chosen in the start-session card. Falls back to the first course until one is picked,
+    // or if the chosen course gets deleted.
+    var pickedCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedCourseId = pickedCourseId?.takeIf { id -> courses.any { it.courseId == id } }
+        ?: courses.firstOrNull()?.courseId
 
     // Recount "this week" and "due soon" every time Home comes back into view, e.g. after saving a session
     LifecycleStartEffect(Unit) {
@@ -114,12 +122,14 @@ fun HomeScreen(
             subtitle = stringResource(R.string.home_subtitle),
         )
 
-        WeeklyProgressCard(state)
+        WeeklyProgressCard(state, courses, onOpenRecap)
 
         StartSessionCard(
+            courses = courses,
             selectedCourseId = selectedCourseId,
-            onSelectCourse = { selectedCourseId = it },
+            onSelectCourse = { pickedCourseId = it },
             onStartSession = { onStartSession(selectedCourseId) },
+            onOpenCourses = onOpenCourses,
         )
 
         DueSoonSection(state, onOpenCalendar)
@@ -134,14 +144,14 @@ fun HomeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            RecentSessionRow(recent, onClick = { onOpenCourse(recent.courseId) })
+            RecentSessionRow(recent, courses, onClick = { onOpenCourse(recent.courseId) })
         }
     }
 }
 
 /** Progress ring for the weekly goal, this week's total, the streak, and time per course. */
 @Composable
-private fun WeeklyProgressCard(state: DashboardState) {
+private fun WeeklyProgressCard(state: DashboardState, courses: List<Course>, onOpenRecap: () -> Unit) {
     // Goal progress as a whole-number percent
     val percent = (state.goalProgress * 100).toInt()
     val ringDescription = stringResource(R.string.home_goal_progress_description, percent)
@@ -220,8 +230,13 @@ private fun WeeklyProgressCard(state: DashboardState) {
                 )
             } else {
                 state.weekByCourse.forEach { courseTime ->
-                    CourseTimeBar(courseTime, weekSeconds = state.weekSeconds)
+                    CourseTimeBar(courseTime, weekSeconds = state.weekSeconds, courses = courses)
                 }
+            }
+
+            // Opens the weekly recap charts (T-32)
+            TextButton(onClick = onOpenRecap, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.recap_open))
             }
         }
     }
@@ -229,15 +244,16 @@ private fun WeeklyProgressCard(state: DashboardState) {
 
 /** One course's share of this week's study time: "CS 300  ▓▓▓▓░░  1h 20m". */
 @Composable
-private fun CourseTimeBar(courseTime: CourseStudyTime, weekSeconds: Long) {
-    // This course's share of the week's total
+private fun CourseTimeBar(courseTime: CourseStudyTime, weekSeconds: Long, courses: List<Course>) {
+    // This course's share of the week's total, drawn in the course's color
     val share = if (weekSeconds > 0) courseTime.seconds.toFloat() / weekSeconds else 0f
+    val course = courses.firstOrNull { it.courseId == courseTime.courseId }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            placeholderCourseById(courseTime.courseId)?.code ?: courseTime.courseId,
+            courseLabel(courseTime.courseId, courses),
             style = MaterialTheme.typography.labelLarge,
             fontFamily = FontFamily.Monospace,
             maxLines = 1,
@@ -249,6 +265,7 @@ private fun CourseTimeBar(courseTime: CourseStudyTime, weekSeconds: Long) {
             modifier = Modifier
                 .weight(1f)
                 .height(8.dp),
+            color = course?.displayColor() ?: MaterialTheme.colorScheme.outline,
             strokeCap = StrokeCap.Round,
         )
         Text(
@@ -261,9 +278,11 @@ private fun CourseTimeBar(courseTime: CourseStudyTime, weekSeconds: Long) {
 /** Course chips and the button that opens the session prep screen for the chosen course. */
 @Composable
 private fun StartSessionCard(
+    courses: List<Course>,
     selectedCourseId: String?,
     onSelectCourse: (String) -> Unit,
     onStartSession: () -> Unit,
+    onOpenCourses: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -272,36 +291,54 @@ private fun StartSessionCard(
         ) {
             Text(stringResource(R.string.home_start_title), style = MaterialTheme.typography.titleMedium)
 
-            // Courses are still the placeholder list until the Courses screen (#25) loads them from Firebase
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                placeholderCourses.forEach { course ->
-                    FilterChip(
-                        selected = course.id == selectedCourseId,
-                        onClick = { onSelectCourse(course.id) },
-                        label = { Text(course.code) },
+            // No courses yet: point to the Courses tab instead of showing an empty picker
+            if (courses.isEmpty()) {
+                Text(
+                    stringResource(R.string.home_add_course_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = onOpenCourses,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                ) {
+                    Text(stringResource(R.string.home_add_course_action))
+                }
+            } else {
+                // One chip per course
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    courses.forEach { course ->
+                        FilterChip(
+                            selected = course.courseId == selectedCourseId,
+                            onClick = { onSelectCourse(course.courseId) },
+                            label = { Text(course.courseName) },
+                        )
+                    }
+                }
+
+                // The button label includes the chosen course
+                val selectedCode = courses.firstOrNull { it.courseId == selectedCourseId }?.courseName
+                Button(
+                    onClick = onStartSession,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                ) {
+                    Text(
+                        if (selectedCode != null) {
+                            stringResource(R.string.home_launch_session_course, selectedCode)
+                        } else {
+                            stringResource(R.string.home_launch_session)
+                        }
                     )
                 }
-            }
-
-            // The button label includes the chosen course
-            val selectedCode = placeholderCourseById(selectedCourseId)?.code
-            Button(
-                onClick = onStartSession,
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-            ) {
-                Text(
-                    if (selectedCode != null) {
-                        stringResource(R.string.home_launch_session_course, selectedCode)
-                    } else {
-                        stringResource(R.string.home_launch_session)
-                    }
-                )
             }
         }
     }
@@ -352,9 +389,9 @@ private fun DueSoonSection(state: DashboardState, onOpenCalendar: () -> Unit) {
     }
 }
 
-/** One assignment or exam, e.g. "Problem set 8" / "Due Tomorrow at 11:59 PM · MATH 240". */
+/** One assignment or exam, e.g. "Problem set 8" / "Due Tomorrow at 11:59 PM · MATH 240". Also used on course pages. */
 @Composable
-private fun DeadlineRow(deadline: UpcomingDeadline) {
+fun DeadlineRow(deadline: UpcomingDeadline) {
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
     // "Today", "Tomorrow", or a short date
@@ -395,8 +432,8 @@ private fun DeadlineRow(deadline: UpcomingDeadline) {
 
 /** The most recent session. Tapping it opens that course's past sessions. */
 @Composable
-private fun RecentSessionRow(session: Session, onClick: () -> Unit) {
-    val courseCode = placeholderCourseById(session.courseId)?.code ?: session.courseId
+private fun RecentSessionRow(session: Session, courses: List<Course>, onClick: () -> Unit) {
+    val courseCode = courseLabel(session.courseId, courses)
     val defaultTitle = stringResource(R.string.session_default_title)
     val duration = formatClock(session.durationSeconds.toInt())
     // Sessions saved before T-10 have no start time, so leave the date off for those

@@ -1,20 +1,34 @@
 package com.cs407.studytrace.ui.screens.courses
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,26 +38,40 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cs407.studytrace.Helpers.CourseTotals
 import com.cs407.studytrace.R
+import com.cs407.studytrace.data.model.Course
 import com.cs407.studytrace.data.model.Session
+import com.cs407.studytrace.data.viewModel.CourseState
+import com.cs407.studytrace.data.viewModel.CourseViewModel
 import com.cs407.studytrace.data.viewModel.SessionViewModel
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
-import com.cs407.studytrace.ui.components.PlaceholderSection
-import com.cs407.studytrace.ui.placeholderCourseById
+import com.cs407.studytrace.ui.screens.home.DeadlineRow
 import com.cs407.studytrace.ui.screens.session.formatClock
 import com.cs407.studytrace.ui.screens.session.formatSessionDate
+import com.cs407.studytrace.ui.screens.session.formatStudyTime
 
-/** Detail screen for one course, pushed on top of the Courses tab. Lists that course's past sessions. */
+/**
+ * Page for one course, pushed on top of the Courses tab: totals, a button to start a session,
+ * upcoming Canvas assignments and exams (when linked), and the course's past sessions.
+ */
 @Composable
 fun CourseDetailScreen(
     courseId: String,
     onBack: () -> Unit,
     onStartSession: (courseId: String) -> Unit,
+    courseViewModel: CourseViewModel = viewModel(),
     sessionViewModel: SessionViewModel = viewModel(),
 ) {
-    val course = placeholderCourseById(courseId)
+    // The course itself, from the shared CourseViewModel
+    val courseState by courseViewModel.uiState.collectAsStateWithLifecycle()
+    val message by courseViewModel.message.collectAsStateWithLifecycle()
+    val course = courseState.courseById(courseId)
     // This course's past sessions from SessionViewModel
     val uiState by sessionViewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var showEditDialog by rememberSaveable { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
 
     // Reload every time this screen comes back into view, e.g. right after a session is saved
     LifecycleStartEffect(courseId) {
@@ -51,46 +79,178 @@ fun CourseDetailScreen(
         onStopOrDispose { }
     }
 
+    CourseMessageEffect(message, snackbarHostState, onShown = courseViewModel::messageShown)
+
     PlaceholderScaffold(
-        title = course?.code ?: stringResource(R.string.course_fallback_title),
+        title = course?.courseName ?: stringResource(R.string.course_fallback_title),
         onBack = onBack,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        actions = {
+            // Edit and delete, once the course has loaded
+            if (course != null) {
+                IconButton(onClick = { showEditDialog = true }) {
+                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.course_edit_action))
+                }
+                IconButton(onClick = { showDeleteDialog = true }) {
+                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.course_delete_action))
+                }
+            }
+        },
     ) {
-        Text(course?.title ?: courseId, style = MaterialTheme.typography.headlineSmall)
-
-        // Start a session for this course
-        Button(
-            onClick = { onStartSession(courseId) },
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-        ) {
-            Text(stringResource(R.string.course_start_session))
-        }
-
-        Text(
-            stringResource(R.string.course_past_sessions),
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = FontFamily.Serif,
-        )
-        // Loading, error, empty, or the list of past sessions
         when {
-            uiState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-            uiState.error != null -> Text(
-                stringResource(R.string.course_sessions_error),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
-            uiState.sessions.isEmpty() -> Text(
-                stringResource(R.string.course_no_sessions),
+            courseState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            // Deleted (maybe on another phone) or never existed
+            course == null -> Text(
+                stringResource(R.string.course_not_found),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            else -> uiState.sessions.forEach { session -> PastSessionRow(session) }
+            else -> CourseContent(
+                course = course,
+                courseState = courseState,
+                sessions = uiState.sessions,
+                sessionsLoading = uiState.isLoading,
+                sessionsError = uiState.error != null,
+                onStartSession = { onStartSession(courseId) },
+                onLinkCanvas = { showEditDialog = true },
+            )
         }
+    }
 
-        PlaceholderSection("Study plan")
-        PlaceholderSection("Assignments + exams")
+    // Edit and delete dialogs
+    if (showEditDialog && course != null) {
+        CourseEditorDialog(
+            course = course,
+            existingCourses = courseState.courses,
+            canvasLabels = courseState.canvasLabels,
+            onSave = { name, title, color, canvasLabel ->
+                courseViewModel.updateCourse(course, name, title, color, canvasLabel)
+                showEditDialog = false
+            },
+            onDismiss = { showEditDialog = false },
+        )
+    }
+    if (showDeleteDialog && course != null) {
+        DeleteCourseDialog(
+            course = course,
+            sessionCount = courseState.totals[course.courseId]?.sessionCount ?: 0,
+            onConfirm = {
+                showDeleteDialog = false
+                courseViewModel.deleteCourse(course)
+                // The page has nothing left to show, so go back to the Courses list
+                onBack()
+            },
+            onDismiss = { showDeleteDialog = false },
+        )
+    }
+}
+
+/** Everything on the page once the course has loaded. */
+@Composable
+private fun CourseContent(
+    course: Course,
+    courseState: CourseState,
+    sessions: List<Session>,
+    sessionsLoading: Boolean,
+    sessionsError: Boolean,
+    onStartSession: () -> Unit,
+    onLinkCanvas: () -> Unit,
+) {
+    val totals = courseState.totals[course.courseId] ?: CourseTotals()
+
+    // Avatar with the full title (or the name if there's no title)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CourseAvatar(course, size = 48.dp)
+        Text(
+            course.courseTitle.ifBlank { course.courseName },
+            style = MaterialTheme.typography.headlineSmall,
+            fontFamily = FontFamily.Serif,
+            modifier = Modifier.padding(start = 12.dp),
+        )
+    }
+
+    // Totals for this course
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        CourseStatTile(
+            label = stringResource(R.string.course_total_studied),
+            value = formatStudyTime(totals.seconds),
+            modifier = Modifier.weight(1f),
+        )
+        CourseStatTile(
+            label = stringResource(R.string.course_sessions_stat),
+            value = totals.sessionCount.toString(),
+            modifier = Modifier.weight(1f),
+        )
+    }
+
+    // Start a session for this course
+    Button(
+        onClick = onStartSession,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp),
+    ) {
+        Text(stringResource(R.string.course_start_session))
+    }
+
+    UpcomingSection(course, courseState, onLinkCanvas)
+
+    Text(
+        stringResource(R.string.course_past_sessions),
+        style = MaterialTheme.typography.titleMedium,
+        fontFamily = FontFamily.Serif,
+    )
+    // Loading, error, empty, or the list of past sessions
+    when {
+        sessionsLoading -> CircularProgressIndicator(modifier = Modifier.padding(8.dp))
+        sessionsError -> Text(
+            stringResource(R.string.course_sessions_error),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        sessions.isEmpty() -> Text(
+            stringResource(R.string.course_no_sessions),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        else -> sessions.forEach { session -> PastSessionRow(session) }
+    }
+}
+
+/** Assignments and exams from the linked Canvas course, or a hint on how to link one. */
+@Composable
+private fun UpcomingSection(course: Course, courseState: CourseState, onLinkCanvas: () -> Unit) {
+    Text(
+        stringResource(R.string.course_upcoming),
+        style = MaterialTheme.typography.titleMedium,
+        fontFamily = FontFamily.Serif,
+    )
+    val deadlines = courseState.deadlinesByLabel[course.canvasLabel].orEmpty()
+    when {
+        // Canvas has synced, but this course isn't linked to one of its courses yet
+        course.canvasLabel.isBlank() && courseState.canvasLabels.isNotEmpty() -> Column {
+            Text(
+                stringResource(R.string.course_link_canvas_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = onLinkCanvas) {
+                Text(stringResource(R.string.course_link_canvas_action))
+            }
+        }
+        // Canvas isn't connected (or hasn't synced anything) yet
+        course.canvasLabel.isBlank() -> Text(
+            stringResource(R.string.course_connect_canvas_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        deadlines.isEmpty() -> Text(
+            stringResource(R.string.course_nothing_due),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        else -> deadlines.forEach { deadline -> DeadlineRow(deadline) }
     }
 }
 

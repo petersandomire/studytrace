@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cs407.studytrace.R
 import com.cs407.studytrace.data.viewModel.SessionViewModel
-import com.cs407.studytrace.ui.placeholderCourseById
 
 /**
  * Last step: shows what will be saved. "Save session" stores it in Firestore through
@@ -46,6 +45,8 @@ import com.cs407.studytrace.ui.placeholderCourseById
 @Composable
 fun SessionReviewScreen(
     courseId: String,
+    // Name of the course, shown on the summary card
+    courseName: String,
     title: String,
     startedAtMillis: Long,
     plannedSeconds: Int,
@@ -62,7 +63,7 @@ fun SessionReviewScreen(
     // Only show save errors after the user has tried to save
     var saveAttempted by rememberSaveable { mutableStateOf(false) }
     val isSaving = saveAttempted && uiState.isLoading
-    val courseCode = placeholderCourseById(courseId)?.code ?: courseId
+    val courseCode = courseName
 
     SessionScaffold(
         title = stringResource(R.string.session_review_title),
