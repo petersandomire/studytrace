@@ -85,6 +85,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import java.time.format.TextStyle
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.semantics.heading
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,6 +142,9 @@ fun CalendarScreen(viewModel: CalenderViewModel= viewModel()) {
                 Text(
                     state.selectedDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)),
                     style = MaterialTheme.typography.titleMedium,
+                    /* CITE: For the text composables in this screen, Gemini suggested adding
+                    * modifier headings to meet accessibility requirements. */
+                    modifier = Modifier.semantics { heading() }
                 )
             }
             if (dayItems.isEmpty()) {
@@ -255,11 +259,16 @@ private fun DayCell(
         isToday->scheme.onSecondaryContainer
         else->scheme.onSurface
     }
-    val label = stringResource(
-        com.cs407.studytrace.R.string.calendar_day_items,
-        date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)),
-        items.size,
-    )
+    /* CITE: In order to meet Accessibility requirements, use Talkback feature to read specific
+       deadlines. Gemini provided the following formatted implementation. */
+    // Format the date, then if there are any deadlines, post to the user
+    val formattedDate = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
+    val typesSummary = items.map { it.type.name.lowercase() }.distinct().joinToString(", ")
+    val label = if (items.isEmpty()) {
+        formattedDate
+    } else {
+        "$formattedDate, ${items.size} items: $typesSummary"
+    }
     Column(
         modifier=modifier.aspectRatio(1f)
             .clip(CircleShape).background(container)
@@ -299,7 +308,11 @@ fun MonthHeader(
         }
         Text(
             month.format(DateTimeFormatter.ofPattern("MMMM yyyy")),
-            modifier = Modifier.weight(1f),
+            /* CITE: For the text composables in this screen, Gemini suggested adding
+             * modifier headings to meet accessibility requirements. */
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() },
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleLarge,
         )
@@ -344,7 +357,14 @@ private fun DayItemRow(item: CalendarItem){
     }
     val defaultTitle = stringResource(R.string.session_default_title)
 
-    OutlinedCard(Modifier.fillMaxWidth()){
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+             * outlined cards in this screen. */
+            // Allow Talkback to be enabled for users
+            .semantics(mergeDescendants = true) { }
+    ){
         ListItem(
             headlineContent = {Text(item.title.ifBlank{defaultTitle})},
             supportingContent = {

@@ -157,7 +157,7 @@ fun SessionPhotoScreen(
                     if (bitmap != null) {
                         Image(
                             bitmap = bitmap,
-                            contentDescription = "Captured study notes",
+                            contentDescription = stringResource(R.string.captured_study_notes),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )

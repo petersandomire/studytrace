@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -165,7 +166,11 @@ private fun CourseRow(
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+            * outlined cards in this screen. */
+            // Allow Talkback to be enabled for users
+            .semantics(mergeDescendants = true) { }
     ) {
         ListItem(
             leadingContent = { CourseAvatar(course) },

@@ -35,7 +35,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -110,6 +113,9 @@ fun ActiveSessionScreen(
                 style = MaterialTheme.typography.titleLarge,
                 fontFamily = FontFamily.Serif,
                 textAlign = TextAlign.Center,
+                /* CITE: For the text composables in this screen, Gemini suggested adding
+                 * modifier headings to meet accessibility requirements. */
+                modifier = Modifier.semantics { heading() }
             )
         }
 
@@ -154,6 +160,10 @@ fun ActiveSessionScreen(
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    /* CITE: In order to meet accessibility requirements related to Talkback,
+                     * Gemini suggested to include a parameter that lets the user know the session
+                     * is paused. */
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
             }
         }

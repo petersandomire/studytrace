@@ -301,6 +301,14 @@
     <string name="recap_best_day">Best day</string>
     <string name="recap_best_day_value">%1$s · %2$s</string>
     <string name="recap_daily_average">Daily average</string>
+    <string name="back">Back</string>
+    <string name="back_placeholder">Back</string>
+    <string name="hide_password_sign_in">Hide password</string>
+    <string name="show_password_sign_in">Show password</string>
+    <string name="hide_password_sign_up">Hide password</string>
+    <string name="show_password_sign_up">Show password</string>
+    <string name="captured_study_notes">Captured study notes</string>
+    <string name="study_note_thumbnail">Study note thumbnail</string>
 
     <!-- Reusable state & accessibility labels -->
     <string name="state_loading">Loading…</string>

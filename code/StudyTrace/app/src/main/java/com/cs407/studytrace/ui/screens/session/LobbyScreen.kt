@@ -35,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -116,7 +118,14 @@ fun LobbyScreen(
                 Text(stringResource(R.string.lobby_share_button))
             }
 
-            Text(live.title, style = MaterialTheme.typography.titleLarge, fontFamily = FontFamily.Serif)
+            Text(
+                live.title,
+                style = MaterialTheme.typography.titleLarge,
+                fontFamily = FontFamily.Serif,
+                /* CITE: For the text composables in this screen, Gemini suggested adding
+                 * modifier headings to meet accessibility requirements. */
+                modifier = Modifier.semantics { heading() }
+            )
             Text(
                 stringResource(R.string.lobby_count, live.people.size, MAX_PEOPLE),
                 style = MaterialTheme.typography.bodyMedium,
@@ -169,7 +178,12 @@ fun LobbyScreen(
 @Composable
 fun ParticipantRow(person: Participant, live: LiveUi, onControlChange: (Boolean) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+         * outlined cards in this screen. */
+        // Allow Talkback to be enabled for users
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
