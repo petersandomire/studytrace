@@ -1,5 +1,6 @@
 package com.cs407.studytrace.ui.screens.courses
 
+import android.annotation.SuppressLint
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -97,6 +98,7 @@ fun courseMessageText(message: CourseMessage): Int = when (message) {
 }
 
 /** Shows each course message in the snackbar, then tells the ViewModel it was shown. */
+@SuppressLint("LocalContextGetResourceValueCall")
 @Composable
 fun CourseMessageEffect(
     message: CourseMessage?,
@@ -137,7 +139,10 @@ fun CourseAvatar(course: Course, size: Dp = 40.dp) {
 /** A small labelled number, e.g. "Total studied / 4h 30m". */
 @Composable
 fun CourseStatTile(label: String, value: String, modifier: Modifier = Modifier) {
-    OutlinedCard(modifier = modifier) {
+    /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+     * outlined cards in this screen. */
+    // Allow Talkback to be enabled for users
+    OutlinedCard(modifier = modifier.semantics(mergeDescendants = true) { }) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 label,

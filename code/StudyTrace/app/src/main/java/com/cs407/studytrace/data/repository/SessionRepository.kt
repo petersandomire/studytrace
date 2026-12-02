@@ -35,6 +35,19 @@ class SessionRepository(
         }
     }
 
+    /** Obtains sessions for one user within a specific date range (used by Weekly Recap) */
+    fun getUserSessionsByDateRange(userId: String, startMillis: Long, endMillis: Long): Flow<List<Session>> {
+        refreshUserSessionsFromFirestore(userId)
+        return sessionDao.getSessionsByDateRange(userId, startMillis, endMillis).map { entities ->
+            entities.map { it.toSession() }
+        }
+    }
+
+    /** Obtains the earliest session timestamp for one user. */
+    fun getEarliestSessionTimestamp(userId: String): Flow<Long?> {
+        return sessionDao.getEarliestSessionTimestamp(userId)
+    }
+
     suspend fun saveSession(session: Session): Session {
         val sessionId = if (session.sessionId.isBlank()) {
             UUID.randomUUID().toString()

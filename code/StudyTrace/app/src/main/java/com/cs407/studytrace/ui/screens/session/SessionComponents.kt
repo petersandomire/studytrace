@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.cs407.studytrace.R
@@ -92,8 +94,14 @@ fun SessionHeader(eyebrow: String, heading: String, subtitle: String? = null) {
 
 /** Monospace label above a group of inputs. */
 @Composable
-fun SessionSectionLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace)
+fun SessionSectionLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        fontFamily = FontFamily.Monospace,
+        // CITE: For accessibility requirements, Gemini suggested adding a modifier heading - Nick
+        modifier = modifier.semantics { heading() }
+    )
 }
 
 /** Asks before throwing away a session that has already started. */

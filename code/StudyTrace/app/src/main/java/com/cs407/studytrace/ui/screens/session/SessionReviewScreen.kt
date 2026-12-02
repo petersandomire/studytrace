@@ -137,7 +137,7 @@ fun SessionReviewScreen(
                         if (bitmap != null) {
                             Image(
                                 bitmap = bitmap,
-                                contentDescription = "Study note thumbnail",
+                                contentDescription = stringResource(R.string.study_note_thumbnail),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(64.dp)

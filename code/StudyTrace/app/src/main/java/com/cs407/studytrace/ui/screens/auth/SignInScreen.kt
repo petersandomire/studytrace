@@ -47,6 +47,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -88,7 +90,13 @@ fun SignInScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         LogoPlaceholder(size = 24.dp)
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.signin_title), fontFamily = FontFamily.Serif)
+                        Text(
+                            stringResource(R.string.signin_title),
+                            fontFamily = FontFamily.Serif,
+                            /* CITE: For the text composables in this screen, Gemini suggested adding
+                             * modifier headings to meet accessibility requirements. */
+                            modifier = Modifier.semantics { heading() }
+                        )
                     }
                 },
             )
@@ -121,6 +129,7 @@ fun SignInScreen(
                     stringResource(R.string.signin_title),
                     style = MaterialTheme.typography.headlineMedium,
                     fontFamily = FontFamily.Serif,
+                    modifier = Modifier.semantics { heading() }
                 )
                 Text(
                     stringResource(R.string.signin_subtitle),
@@ -162,7 +171,10 @@ fun SignInScreen(
                             IconButton(onClick = { showPassword = !showPassword }) {
                                 Icon(
                                     if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = if (showPassword) "Hide password" else "Show password",
+                                    contentDescription = if (showPassword) stringResource(R.string.hide_password_sign_in)
+                                    else stringResource(
+                                        R.string.show_password_sign_in
+                                    ),
                                 )
                             }
                         },
