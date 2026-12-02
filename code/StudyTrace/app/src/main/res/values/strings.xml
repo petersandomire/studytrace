@@ -301,4 +301,25 @@
     <string name="recap_best_day">Best day</string>
     <string name="recap_best_day_value">%1$s · %2$s</string>
     <string name="recap_daily_average">Daily average</string>
+
+    <!-- Reusable state & accessibility labels -->
+    <string name="state_loading">Loading…</string>
+    <string name="state_retry">Try again</string>
+    <string name="state_dismiss">Dismiss</string>
+    <string name="home_loading">Loading your dashboard…</string>
+    <string name="home_empty_courses_title">No courses yet</string>
+    <string name="home_empty_sessions_title">No sessions yet</string>
+    <string name="courses_loading">Loading courses…</string>
+    <string name="course_loading">Loading course…</string>
+    <string name="course_not_found_title">Course not found</string>
+    <string name="course_go_back">Back to courses</string>
+    <string name="course_sessions_loading">Loading past sessions…</string>
+    <string name="course_no_sessions_title">No sessions yet</string>
+    <string name="lobby_loading">Joining lobby…</string>
+    <string name="lobby_starting">Starting…</string>
+    <string name="session_live_working">Connecting…</string>
+    <string name="session_timer_ring_description">Timer: %1$s remaining</string>
+    <string name="session_photo_capturing">Saving photo…</string>
+    <string name="session_photo_camera_error">Couldn\'t start the camera. You can continue without a photo or try reopening this step.</string>
+    <string name="session_photo_capture_error">Couldn\'t take the photo. Please try again.</string>
 </resources>

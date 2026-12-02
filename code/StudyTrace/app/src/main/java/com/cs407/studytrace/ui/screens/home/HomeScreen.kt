@@ -58,6 +58,9 @@ import com.cs407.studytrace.data.viewModel.DashboardViewModel
 import com.cs407.studytrace.data.model.Session
 import com.cs407.studytrace.Helpers.UpcomingDeadline
 import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
+import com.cs407.studytrace.ui.components.EmptyState
+import com.cs407.studytrace.ui.components.ErrorMessage
+import com.cs407.studytrace.ui.components.LoadingIndicator
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
 import com.cs407.studytrace.data.model.Course
 import com.cs407.studytrace.ui.screens.courses.courseLabel
@@ -87,6 +90,9 @@ fun HomeScreen(
     onOpenRecap: () -> Unit,
     // The user's courses, from the shared CourseViewModel
     courses: List<Course>,
+    coursesLoading: Boolean = false,
+    coursesLoadFailed: Boolean = false,
+    onRetryCourses: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel(),
 ) {
     // Dashboard data from DashboardViewModel
@@ -122,29 +128,49 @@ fun HomeScreen(
             subtitle = stringResource(R.string.home_subtitle),
         )
 
-        WeeklyProgressCard(state, courses, onOpenRecap)
-
-        StartSessionCard(
-            courses = courses,
-            selectedCourseId = selectedCourseId,
-            onSelectCourse = { pickedCourseId = it },
-            onStartSession = { onStartSession(selectedCourseId) },
-            onOpenCourses = onOpenCourses,
-        )
-
-        DueSoonSection(state, onOpenCalendar)
-
-        // Last session (tapping it opens its course)
-        SessionSectionLabel(stringResource(R.string.home_last_session))
-        val recent = state.recentSession
-        if (recent == null) {
-            Text(
-                stringResource(R.string.home_no_sessions),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (state.isLoading || coursesLoading) {
+            LoadingIndicator(message = stringResource(R.string.home_loading))
         } else {
-            RecentSessionRow(recent, courses, onClick = { onOpenCourse(recent.courseId) })
+            WeeklyProgressCard(state, courses, onOpenRecap)
+
+            if (coursesLoadFailed && courses.isEmpty()) {
+                ErrorMessage(
+                    message = stringResource(R.string.courses_load_error),
+                    onRetry = onRetryCourses,
+                )
+            } else if (courses.isEmpty()) {
+                EmptyState(
+                    icon = Icons.Outlined.School,
+                    title = stringResource(R.string.home_empty_courses_title),
+                    message = stringResource(R.string.home_add_course_hint),
+                    actionLabel = stringResource(R.string.home_add_course_action),
+                    onAction = onOpenCourses,
+                )
+            } else {
+                StartSessionCard(
+                    courses = courses,
+                    selectedCourseId = selectedCourseId,
+                    onSelectCourse = { pickedCourseId = it },
+                    onStartSession = { onStartSession(selectedCourseId) },
+                )
+            }
+
+            DueSoonSection(state, onOpenCalendar)
+
+            // Last session (tapping it opens its course)
+            SessionSectionLabel(stringResource(R.string.home_last_session))
+            val recent = state.recentSession
+            if (recent == null) {
+                EmptyState(
+                    icon = Icons.Outlined.Timer,
+                    title = stringResource(R.string.home_empty_sessions_title),
+                    message = stringResource(R.string.home_no_sessions),
+                    actionLabel = if (courses.isNotEmpty()) stringResource(R.string.home_launch_session) else null,
+                    onAction = if (courses.isNotEmpty()) ({ onStartSession(selectedCourseId) }) else null,
+                )
+            } else {
+                RecentSessionRow(recent, courses, onClick = { onOpenCourse(recent.courseId) })
+            }
         }
     }
 }
@@ -282,7 +308,6 @@ private fun StartSessionCard(
     selectedCourseId: String?,
     onSelectCourse: (String) -> Unit,
     onStartSession: () -> Unit,
-    onOpenCourses: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -291,54 +316,36 @@ private fun StartSessionCard(
         ) {
             Text(stringResource(R.string.home_start_title), style = MaterialTheme.typography.titleMedium)
 
-            // No courses yet: point to the Courses tab instead of showing an empty picker
-            if (courses.isEmpty()) {
-                Text(
-                    stringResource(R.string.home_add_course_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Button(
-                    onClick = onOpenCourses,
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                ) {
-                    Text(stringResource(R.string.home_add_course_action))
-                }
-            } else {
-                // One chip per course
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    courses.forEach { course ->
-                        FilterChip(
-                            selected = course.courseId == selectedCourseId,
-                            onClick = { onSelectCourse(course.courseId) },
-                            label = { Text(course.courseName) },
-                        )
-                    }
-                }
-
-                // The button label includes the chosen course
-                val selectedCode = courses.firstOrNull { it.courseId == selectedCourseId }?.courseName
-                Button(
-                    onClick = onStartSession,
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                ) {
-                    Text(
-                        if (selectedCode != null) {
-                            stringResource(R.string.home_launch_session_course, selectedCode)
-                        } else {
-                            stringResource(R.string.home_launch_session)
-                        }
+            // One chip per course
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                courses.forEach { course ->
+                    FilterChip(
+                        selected = course.courseId == selectedCourseId,
+                        onClick = { onSelectCourse(course.courseId) },
+                        label = { Text(course.courseName) },
                     )
                 }
+            }
+
+            // The button label includes the chosen course
+            val selectedCode = courses.firstOrNull { it.courseId == selectedCourseId }?.courseName
+            Button(
+                onClick = onStartSession,
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+            ) {
+                Text(
+                    if (selectedCode != null) {
+                        stringResource(R.string.home_launch_session_course, selectedCode)
+                    } else {
+                        stringResource(R.string.home_launch_session)
+                    }
+                )
             }
         }
     }

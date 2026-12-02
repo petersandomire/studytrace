@@ -3,15 +3,20 @@ package com.cs407.studytrace.ui.screens.session
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +43,9 @@ import com.cs407.studytrace.Helpers.notifications.TimerNotificationHelper
 import com.cs407.studytrace.R
 import com.cs407.studytrace.data.viewModel.SessionViewModel
 import com.cs407.studytrace.data.model.Course
+import com.cs407.studytrace.ui.components.EmptyState
+import com.cs407.studytrace.ui.components.ErrorMessage
+import com.cs407.studytrace.ui.components.LoadingIndicator
 
 // Quick-pick lengths shown as chips above the hours/minutes fields
 private val presetMinutes = listOf(25, 45, 60, 90)
@@ -53,6 +61,9 @@ fun SessionPrepScreen(
     initialCourseId: String?,
     // The user's courses, from the shared CourseViewModel
     courses: List<Course>,
+    coursesLoading: Boolean = false,
+    coursesLoadFailed: Boolean = false,
+    onRetryCourses: () -> Unit = {},
     onStart: (courseId: String, title: String, startedAtMillis: Long) -> Unit,
     onOpenLobby: (courseId: String, code: String) -> Unit,
     onBack: () -> Unit,
@@ -123,18 +134,20 @@ fun SessionPrepScreen(
 
         // Course
         SessionSectionLabel(stringResource(R.string.session_course_label))
-        if (courses.isEmpty()) {
-            // A session has to belong to a course, so send the user to add one first
-            Text(
-                stringResource(R.string.session_no_courses),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        when {
+            coursesLoading -> LoadingIndicator(message = stringResource(R.string.courses_loading))
+            coursesLoadFailed && courses.isEmpty() -> ErrorMessage(
+                message = stringResource(R.string.courses_load_error),
+                onRetry = onRetryCourses,
             )
-            TextButton(onClick = onOpenCourses) {
-                Text(stringResource(R.string.session_add_course))
-            }
-        } else {
-            Row(
+            courses.isEmpty() -> EmptyState(
+                icon = Icons.Outlined.School,
+                title = stringResource(R.string.courses_empty_title),
+                message = stringResource(R.string.session_no_courses),
+                actionLabel = stringResource(R.string.session_add_course),
+                onAction = onOpenCourses,
+            )
+            else -> Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -239,7 +252,10 @@ fun SessionPrepScreen(
         }
 
         uiState.error?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            ErrorMessage(
+                message = it,
+                onDismiss = { sessionViewModel.clearError() },
+            )
         }
 
         // Start session button (needs a course and a valid length)
@@ -272,22 +288,32 @@ fun SessionPrepScreen(
                     }
                 }
             },
-            enabled = selectedCourseId != null && !uiState.liveBusy &&
+            enabled = selectedCourseId != null && !coursesLoading && !uiState.liveBusy &&
                 (if (mode == PrepMode.Join) codeText.isNotBlank() else length != null),
             shape = RoundedCornerShape(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
         ) {
-            Text(
-                stringResource(
-                    when (mode) {
-                        PrepMode.Solo -> R.string.session_start_button
-                        PrepMode.Host -> R.string.live_create_button
-                        PrepMode.Join -> R.string.live_join_button
-                    }
+            if (uiState.liveBusy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
-            )
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.session_live_working))
+            } else {
+                Text(
+                    stringResource(
+                        when (mode) {
+                            PrepMode.Solo -> R.string.session_start_button
+                            PrepMode.Host -> R.string.live_create_button
+                            PrepMode.Join -> R.string.live_join_button
+                        }
+                    )
+                )
+            }
         }
 
         if (showDndDialog) {
