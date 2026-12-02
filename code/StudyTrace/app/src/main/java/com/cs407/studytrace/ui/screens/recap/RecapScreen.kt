@@ -180,7 +180,12 @@ private fun SummaryCard(recap: WeekRecap, goalHours: Int) {
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+             * outlined cards in this screen. */
+            // Allow Talkback to be enabled for users
+            modifier = Modifier
+                .padding(16.dp)
+                .semantics(mergeDescendants = true) { },
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(

@@ -44,6 +44,27 @@ abstract class SessionDao {
     @Query("SELECT * FROM sessions WHERE userId = :userId AND isSynced = 0")
     abstract suspend fun getPendingSessions(userId: String): List<SessionEntity>
 
+    /* CITE: Asked Gemini to see if the queries could be made more efficiently, Gemini provided
+     * the following query that obtains sessions within a certain time window. */
+    @Query("""
+        SELECT * FROM sessions
+        WHERE userId = :userId
+        AND startedAtMillis >= :startMillis
+        AND startedAtMillis < :endMillis
+        AND deleted = 0
+        ORDER BY startedAtMillis DESC
+    """)
+    abstract fun getSessionsByDateRange(userId: String, startMillis: Long, endMillis: Long): Flow<List<SessionEntity>>
+
+    /* CITE: Asked Gemini to see if the queries could be made more efficiently, Gemini provided
+     * the following query so that our Room Data Access Object can obtain the user's time when they
+     * had their first session. */
+    @Query("""
+        SELECT MIN(startedAtMillis) FROM sessions
+        WHERE userId = :userId AND deleted = 0
+    """)
+    abstract fun getEarliestSessionTimestamp(userId: String): Flow<Long?>
+
     @Query("UPDATE sessions SET isSynced = 1 WHERE sessionId = :sessionId AND updatedAt = :updatedAt")
     abstract suspend fun markSynced(sessionId: String, updatedAt: Long)
 

@@ -33,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -165,7 +167,10 @@ private fun CourseContent(
             course.courseTitle.ifBlank { course.courseName },
             style = MaterialTheme.typography.headlineSmall,
             fontFamily = FontFamily.Serif,
-            modifier = Modifier.padding(start = 12.dp),
+            modifier = Modifier.padding(start = 12.dp)
+                /* CITE: For the following Text composables, Gemini said accessibility
+                 * requirements must be completed by adding modifier headings - Nick */
+                .semantics { heading() }
         )
     }
 
@@ -200,6 +205,7 @@ private fun CourseContent(
         stringResource(R.string.course_past_sessions),
         style = MaterialTheme.typography.titleMedium,
         fontFamily = FontFamily.Serif,
+        modifier = Modifier.semantics { heading() }
     )
     // Loading, error, empty, or the list of past sessions
     when {
@@ -225,6 +231,7 @@ private fun UpcomingSection(course: Course, courseState: CourseState, onLinkCanv
         stringResource(R.string.course_upcoming),
         style = MaterialTheme.typography.titleMedium,
         fontFamily = FontFamily.Serif,
+        modifier = Modifier.semantics { heading() }
     )
     val deadlines = courseState.deadlinesByLabel[course.canvasLabel].orEmpty()
     when {
@@ -266,7 +273,14 @@ private fun PastSessionRow(session: Session) {
         stringResource(R.string.session_row_summary_no_date, duration)
     }
 
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+             * outlined cards in this screen. */
+            // Allow Talkback to be enabled for users
+            .semantics(mergeDescendants = true) { }
+    ) {
         ListItem(
             headlineContent = { Text(session.title.ifBlank { defaultTitle }) },
             supportingContent = { Text(summary) },

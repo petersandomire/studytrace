@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -226,7 +227,7 @@ private fun WeeklyProgressCard(state: DashboardState, courses: List<Course>, onO
                 Text(
                     stringResource(R.string.home_no_time_this_week),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 state.weekByCourse.forEach { courseTime ->
@@ -289,7 +290,12 @@ private fun StartSessionCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.home_start_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.home_start_title),
+                style = MaterialTheme.typography.titleMedium,
+                // CITE: Gemini suggested implementing a modifier heading for accessibility - Nick
+                modifier = Modifier.semantics { heading() }
+            )
 
             // No courses yet: point to the Courses tab instead of showing an empty picker
             if (courses.isEmpty()) {
@@ -408,7 +414,16 @@ fun DeadlineRow(deadline: UpcomingDeadline) {
         stringResource(R.string.home_due_on_at, day, time)
     } ?: stringResource(R.string.home_due_on, day)
 
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    /* In order to meet accessibility requirements, we implement a TalkBack feature
+     * to read cards to the user. */
+    /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+     * outlined cards in this screen. */
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            // Allow Talkback to be enabled for the deadline card
+            .semantics(mergeDescendants = true) { }
+    ) {
         ListItem(
             headlineContent = { Text(deadline.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             supportingContent = {
@@ -446,7 +461,11 @@ private fun RecentSessionRow(session: Session, courses: List<Course>, onClick: (
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+             * outlined cards in this screen. */
+            // Allow Talkback to be enabled for users
+            .semantics(mergeDescendants = true) { }
     ) {
         ListItem(
             overlineContent = { Text(courseCode, fontFamily = FontFamily.Monospace) },

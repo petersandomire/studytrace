@@ -52,6 +52,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -99,7 +101,9 @@ fun SignUpScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(
+                            R.string.back
+                        ))
                     }
                 },
             )
@@ -122,6 +126,9 @@ fun SignUpScreen(
                 stringResource(R.string.signup_title),
                 style = MaterialTheme.typography.headlineMedium,
                 fontFamily = FontFamily.Serif,
+                /* CITE: For the text composables in this screen, Gemini suggested adding
+                 * modifier headings to meet accessibility requirements. */
+                modifier = Modifier.semantics { heading() }
             )
             Text(
                 stringResource(R.string.signup_subtitle),
@@ -160,6 +167,9 @@ fun SignUpScreen(
                     TextField(
                         value = state.email,
                         onValueChange = viewModel::onEmailChange,
+                        /* CITE: Gemini suggested to meet accessibility requirements for Talkback
+                         * feature, add a label to the TextBox */
+                        label = { Text(stringResource(R.string.email_label)) },
                         placeholder = { Text(stringResource(R.string.email_placeholder)) },
                         leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
                         singleLine = true,
@@ -182,7 +192,8 @@ fun SignUpScreen(
                             IconButton(onClick = { showPassword = !showPassword }) {
                                 Icon(
                                     if (showPassword) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = if (showPassword) "Hide password" else "Show password",
+                                    contentDescription = if (showPassword) stringResource(R.string.hide_password_sign_up)
+                                    else stringResource(R.string.show_password_sign_up),
                                 )
                             }
                         },
