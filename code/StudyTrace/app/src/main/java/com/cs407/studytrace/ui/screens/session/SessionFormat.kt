@@ -1,5 +1,8 @@
 package com.cs407.studytrace.ui.screens.session
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.cs407.studytrace.R
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -62,4 +65,12 @@ fun formatStudyTime(totalSeconds: Long): String {
         minutes == 0L -> "${hours}h"
         else -> "${hours}h ${minutes}m"
     }
+}
+
+@Composable
+fun partnersLabel(names: List<String>): String? = when (names.size) {
+    0 -> null
+    1 -> stringResource(R.string.partners_one, names[0])
+    2 -> stringResource(R.string.partners_two, names[0], names[1])
+    else -> stringResource(R.string.partners_many, names[0], names[1], names.size - 2)
 }

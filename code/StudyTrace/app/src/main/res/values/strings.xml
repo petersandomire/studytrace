@@ -169,6 +169,44 @@
     <string name="profile_name_saved">Name updated</string>
     <string name="profile_name_not_saved">Couldn\'t update your name. Check your connection and try again.</string>
     <string name="profile_goal_saved">Weekly goal updated</string>
+    <string name="live_mode_solo">Solo</string>
+    <string name="live_mode_host">Host</string>
+    <string name="live_mode_join">Join</string>
+    <string name="live_code_label">Session code</string>
+    <string name="live_code_placeholder">K7QXM4</string>
+    <string name="live_create_button">Create session code</string>
+    <string name="live_join_button">Join session</string>
+
+    <string name="lobby_title">Lobby</string>
+    <string name="lobby_leave">Leave</string>
+    <string name="lobby_share_label">Share this code</string>
+    <string name="lobby_share_button">Share code</string>
+    <string name="lobby_share_text">Join my StudyTrace session \"%1$s\" with code %2$s</string>
+    <string name="lobby_share_chooser">Share session code</string>
+    <string name="lobby_count">%1$d of %2$d joined</string>
+    <string name="lobby_start">Start for everyone</string>
+    <string name="lobby_waiting">Waiting for %1$s to start…</string>
+
+    <string name="live_you">%1$s (you)</string>
+    <string name="live_role_host">Host</string>
+    <string name="live_role_controller">Can pause and resume</string>
+    <string name="live_role_member">Member</string>
+    <string name="live_leave_session">Leave session</string>
+    <string name="live_no_control">Only %1$s and people they choose can pause</string>
+
+    <string name="live_event_joined">%1$s joined</string>
+    <string name="live_event_left">%1$s left the session</string>
+    <string name="live_event_new_host">%1$s is the host now</string>
+    <string name="live_event_you_host">You\'re the host now</string>
+    <string name="live_event_paused">Paused by %1$s</string>
+    <string name="live_event_resumed">Resumed by %1$s</string>
+    <string name="live_event_control_given">You can now pause and resume</string>
+    <string name="live_event_control_taken">Only the host can pause now</string>
+    <string name="live_event_dropped">You lost connection and left the joint session. Tap Resume to keep going on your own.</string>
+    <string name="partners_one">with %1$s</string>
+    <string name="partners_two">with %1$s and %2$s</string>
+    <string name="partners_many">with %1$s, %2$s +%3$d</string>
+    <string name="session_studied_with">Studied with</string>
 
     <!-- Courses hub (T-38) -->
     <string name="courses_title">Courses</string>

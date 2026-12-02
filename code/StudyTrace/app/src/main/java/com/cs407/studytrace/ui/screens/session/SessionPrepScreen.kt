@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cs407.studytrace.Helpers.notifications.TimerNotificationHelper
 import com.cs407.studytrace.R
@@ -40,6 +41,8 @@ import com.cs407.studytrace.data.model.Course
 
 // Quick-pick lengths shown as chips above the hours/minutes fields
 private val presetMinutes = listOf(25, 45, 60, 90)
+
+private enum class PrepMode { Solo, Host, Join }
 
 /**
  * First step of a study session: pick a course, say what you're working on, and choose a length.
@@ -51,10 +54,13 @@ fun SessionPrepScreen(
     // The user's courses, from the shared CourseViewModel
     courses: List<Course>,
     onStart: (courseId: String, title: String, startedAtMillis: Long) -> Unit,
+    onOpenLobby: (courseId: String, code: String) -> Unit,
     onBack: () -> Unit,
     onOpenCourses: () -> Unit,
     sessionViewModel: SessionViewModel = viewModel(),
 ) {
+    val uiState by sessionViewModel.uiState.collectAsStateWithLifecycle()
+
     // Form fields (kept when the screen rotates)
     var pickedCourseId by rememberSaveable { mutableStateOf(initialCourseId) }
     // The chosen course, or the first course if none was chosen (or the chosen one was deleted)
@@ -63,6 +69,8 @@ fun SessionPrepScreen(
     var focusText by rememberSaveable { mutableStateOf("") }
     var hoursText by rememberSaveable { mutableStateOf("0") }
     var minutesText by rememberSaveable { mutableStateOf("25") }
+    var mode by rememberSaveable { mutableStateOf(PrepMode.Solo) }
+    var codeText by rememberSaveable { mutableStateOf("") }
 
     // null when the fields don't make a usable length
     val length = parseSessionLength(hoursText, minutesText)
@@ -93,6 +101,26 @@ fun SessionPrepScreen(
             subtitle = stringResource(R.string.session_prep_subtitle),
         )
 
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrepMode.entries.forEach { option ->
+                FilterChip(
+                    selected = mode == option,
+                    onClick = { mode = option },
+                    label = {
+                        Text(
+                            stringResource(
+                                when (option) {
+                                    PrepMode.Solo -> R.string.live_mode_solo
+                                    PrepMode.Host -> R.string.live_mode_host
+                                    PrepMode.Join -> R.string.live_mode_join
+                                }
+                            )
+                        )
+                    },
+                )
+            }
+        }
+
         // Course
         SessionSectionLabel(stringResource(R.string.session_course_label))
         if (courses.isEmpty()) {
@@ -120,104 +148,146 @@ fun SessionPrepScreen(
             }
         }
 
-        // What the session is about (saved as the session's title)
-        SessionSectionLabel(stringResource(R.string.session_focus_label))
-        TextField(
-            value = focusText,
-            onValueChange = { focusText = it },
-            placeholder = { Text(stringResource(R.string.session_focus_placeholder)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences,
-                imeAction = ImeAction.Done,
-            ),
-            shape = RoundedCornerShape(8.dp),
-            colors = fieldColors,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (mode == PrepMode.Join) {
+            SessionSectionLabel(stringResource(R.string.live_code_label))
+            OutlinedTextField(
+                value = codeText,
+                onValueChange = { newValue -> if (newValue.length <= 8) codeText = newValue.uppercase() },
+                placeholder = { Text(stringResource(R.string.live_code_placeholder)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Characters,
+                    imeAction = ImeAction.Done,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            // What the session is about (saved as the session's title)
+            SessionSectionLabel(stringResource(R.string.session_focus_label))
+            TextField(
+                value = focusText,
+                onValueChange = { focusText = it },
+                placeholder = { Text(stringResource(R.string.session_focus_placeholder)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done,
+                ),
+                shape = RoundedCornerShape(8.dp),
+                colors = fieldColors,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
-        // Session length: quick picks, or type hours and minutes
-        SessionSectionLabel(stringResource(R.string.session_length_label))
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            presetMinutes.forEach { minutes ->
-                FilterChip(
-                    selected = length?.totalSeconds == minutes * 60,
-                    onClick = {
-                        hoursText = (minutes / 60).toString()
-                        minutesText = (minutes % 60).toString()
+            // Session length: quick picks, or type hours and minutes
+            SessionSectionLabel(stringResource(R.string.session_length_label))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                presetMinutes.forEach { minutes ->
+                    FilterChip(
+                        selected = length?.totalSeconds == minutes * 60,
+                        onClick = {
+                            hoursText = (minutes / 60).toString()
+                            minutesText = (minutes % 60).toString()
+                        },
+                        label = { Text(stringResource(R.string.session_preset_minutes, minutes)) },
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                // From Nick's SessionScreen: only accept up to two digits in each field
+                OutlinedTextField(
+                    value = hoursText,
+                    onValueChange = { newValue ->
+                        if (newValue.length <= 2 && newValue.all { c -> c.isDigit() }) hoursText = newValue
                     },
-                    label = { Text(stringResource(R.string.session_preset_minutes, minutes)) },
+                    label = { Text(stringResource(R.string.session_hours_label)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = minutesText,
+                    onValueChange = { newValue ->
+                        if (newValue.length <= 2 && newValue.all { c -> c.isDigit() }) minutesText = newValue
+                    },
+                    label = { Text(stringResource(R.string.session_minutes_label)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            // Show the timer length, or an error if the fields aren't valid
+            if (length != null) {
+                Text(
+                    stringResource(R.string.session_length_preview, formatClock(length.totalSeconds)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Text(
+                    stringResource(R.string.session_length_error),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            // From Nick's SessionScreen: only accept up to two digits in each field
-            OutlinedTextField(
-                value = hoursText,
-                onValueChange = { newValue ->
-                    if (newValue.length <= 2 && newValue.all { c -> c.isDigit() }) hoursText = newValue
-                },
-                label = { Text(stringResource(R.string.session_hours_label)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-            OutlinedTextField(
-                value = minutesText,
-                onValueChange = { newValue ->
-                    if (newValue.length <= 2 && newValue.all { c -> c.isDigit() }) minutesText = newValue
-                },
-                label = { Text(stringResource(R.string.session_minutes_label)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.weight(1f),
-            )
-        }
 
-        // Show the timer length, or an error if the fields aren't valid
-        if (length != null) {
-            Text(
-                stringResource(R.string.session_length_preview, formatClock(length.totalSeconds)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            Text(
-                stringResource(R.string.session_length_error),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
+        uiState.error?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
 
         // Start session button (needs a course and a valid length)
         Button(
             onClick = {
                 val courseId = selectedCourseId
-                if (courseId != null && length != null) {
+                if (courseId != null) {
                     if (timerWorker.hasDndPermission()) {
-                        sessionViewModel.startTimer(length.hours, length.minutes)
-                        // startTimer() refuses lengths it can't use, so only move on if the timer started
-                        if (sessionViewModel.uiState.value.timerRunning) {
-                            onStart(courseId, focusText.trim().ifBlank { defaultTitle }, System.currentTimeMillis())
+                        sessionViewModel.clearError()
+                        val title = focusText.trim().ifBlank { defaultTitle }
+                        when (mode) {
+                            PrepMode.Solo -> if (length != null) {
+                                sessionViewModel.startTimer(length.hours, length.minutes)
+                                // startTimer() refuses lengths it can't use, so only move on if the timer started
+                                if (sessionViewModel.uiState.value.timerRunning) {
+                                    onStart(courseId, title, System.currentTimeMillis())
+                                }
+                            }
+                            PrepMode.Host -> if (length != null) {
+                                sessionViewModel.hostLiveSession(title, length.hours, length.minutes) { code ->
+                                    onOpenLobby(courseId, code)
+                                }
+                            }
+                            PrepMode.Join -> sessionViewModel.joinLiveSession(codeText) { code ->
+                                onOpenLobby(courseId, code)
+                            }
                         }
                     } else {
                         showDndDialog = true
                     }
                 }
             },
-            enabled = selectedCourseId != null && length != null,
+            enabled = selectedCourseId != null && !uiState.liveBusy &&
+                (if (mode == PrepMode.Join) codeText.isNotBlank() else length != null),
             shape = RoundedCornerShape(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
         ) {
-            Text(stringResource(R.string.session_start_button))
+            Text(
+                stringResource(
+                    when (mode) {
+                        PrepMode.Solo -> R.string.session_start_button
+                        PrepMode.Host -> R.string.live_create_button
+                        PrepMode.Join -> R.string.live_join_button
+                    }
+                )
+            )
         }
 
         if (showDndDialog) {
