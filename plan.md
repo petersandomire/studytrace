@@ -24,7 +24,7 @@ Keep this list short. Each team member should have no more than [one or two] act
 | ID   | Task                 | Implements | Owner     | Issue / Branch |
 |------|----------------------|------------|-----------|----------------|
 | T-20 | Complete TESTING.md  | DOC-02     | Everyone  | #20            |
-| T-25 | Screen 3 - Courses   | UX-02      | Peter     | #25            |
+| T-39 | Implement dark mode  | -          | Peter     | #39            |
 | T-29 | Session Sharing      | SS-01      | Shreyansh | #29            |
 | T-37 | Update all .md files | DOC-01     | Nick      | #37            |
 
@@ -32,12 +32,10 @@ Keep this list short. Each team member should have no more than [one or two] act
 
 | ID   | Task                                                  | Implements | Owner      |
 |------|-------------------------------------------------------|------------|------------|
-| T-32 | Recap charts of hours by course (M4)                  | UX-02      | unassigned |
 | T-33 | Optimized Recap Queries (M4)                          | RD-01      | unassigned |
 | T-34 | Implement Accessibility Requirements (M4)             | AR-01      | unassigned |
 | T-35 | Implement/polish error, empty and loading states (M4) | EP-01      | everyone   |
 | T-36 | Implement DND API (M4)                                | NT-03      | unassigned |
-| T-38 | Course Hub Finished (M4)                              | CS-01      | unassigned |
 
 ## Blocked
 
@@ -74,8 +72,8 @@ Move tasks here when they are merged. Record AI assistance for each task as requ
 | [T-11] | Room-database                          | 11/10     | !26           | Gemini used for the Room entity, DAO, and repository setup                      |
 | [T-12] | Session-database                       | 11/10     | !29           | [owner to fill in]                       |
 | [T-18] | Timer with time selection              | 11/10     | !22           | Gemini used for the debugging and timer implementation suggestions for all code.                       |
-| [T-21] | Screen 1 - Profile                     | 11/19     | !36, !45      | None                                     |
-| [T-22] | Screen 2 - Dashboard                   | 11/19     | !36, !45      | None                                     |
+| [T-21] | Screen 1 - Profile                     | 11/19     | !36, !45      | Claude used for minor debugging, implementation suggestions, and documentation (MR descriptions, code comments) |
+| [T-22] | Screen 2 - Dashboard                   | 11/19     | !36, !45      | Claude used for minor debugging, implementation suggestions, and documentation (MR descriptions, code comments) |
 | [T-23] | Calendar notifications                 | 11/19     | !38           | Gemini used for debugging and implementation sugggestions for all code                       |
 | [T-24] | Notification blocker during sessions   | 11/19     | !35, !38      | Gemini used for debugging and implementation suggestions for all code                       |
 | [T-26] | Screen 5 - Calendar                    | 11/19     | !34, !44      | [owner to fill in]                       |
@@ -83,3 +81,5 @@ Move tasks here when they are merged. Record AI assistance for each task as requ
 | [T-28] | Storage for photos (on device)         | 11/19     | !37           | [owner to fill in]                       |
 | [T-30] | Fix timer notifications                | 11/19     | !38           | Gemini used for debugging and implementation suggestions for timer                      |
 | [T-31] | Canvas sync worker                     | 11/19     | !34           | [owner to fill in]                       |
+| [T-32] | Recap charts of hours by course        | 12/02     | !53           | Claude used for minor debugging, implementation suggestions, and documentation (MR descriptions, code comments) |
+| [T-38] | Course Hub finished (includes T-25)    | 12/02     | !53           | Claude used for minor debugging, implementation suggestions, and documentation (MR descriptions, code comments) |
