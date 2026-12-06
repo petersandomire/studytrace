@@ -40,6 +40,7 @@ Refer to criteria by ID; do not restate them here. Every must-have criterion nee
 
 - [e.g., Pixel 8 emulator, API 35, light and dark theme]
 - [e.g., Physical device model, API level]
+- Pixel 10 emulator, API 37, light and dark theme (T-39, T-40)
 
 ## Known Issues
 

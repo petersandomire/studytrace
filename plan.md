@@ -24,7 +24,6 @@ Keep this list short. Each team member should have no more than [one or two] act
 | ID   | Task                 | Implements | Owner     | Issue / Branch |
 |------|----------------------|------------|-----------|----------------|
 | T-20 | Complete TESTING.md  | DOC-02     | Everyone  | #20            |
-| T-39 | Implement dark mode  | -          | Peter     | #39            |
 | T-29 | Session Sharing      | SS-01      | Shreyansh | #29            |
 | T-37 | Update all .md files | DOC-01     | Nick      | #37            |
 
@@ -83,3 +82,5 @@ Move tasks here when they are merged. Record AI assistance for each task as requ
 | [T-31] | Canvas sync worker                     | 11/19     | !34           | [owner to fill in]                       |
 | [T-32] | Recap charts of hours by course        | 12/02     | !53           | Claude used for minor debugging, implementation suggestions, and documentation (MR descriptions, code comments) |
 | [T-38] | Course Hub finished (includes T-25)    | 12/02     | !53           | Claude used for minor debugging, implementation suggestions, and documentation (MR descriptions, code comments) |
+| [T-39] | Implement dark mode                    | 12/05     | !58           | None                                     |
+| [T-40] | Cyan and yellow color scheme           | 12/05     | !59           | None                                     |
