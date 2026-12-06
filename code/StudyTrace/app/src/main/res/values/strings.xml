@@ -150,6 +150,11 @@
     <string name="profile_stat_sessions">Sessions</string>
     <string name="profile_stat_streak">Day streak</string>
     <string name="profile_settings">Settings</string>
+    <string name="profile_appearance">Appearance</string>
+    <string name="profile_appearance_dialog_title">Appearance</string>
+    <string name="theme_mode_system">System default</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
     <string name="profile_weekly_goal">Weekly study goal</string>
     <string name="profile_weekly_goal_value">%1$d hours a week</string>
     <string name="profile_canvas">Canvas calendar</string>
