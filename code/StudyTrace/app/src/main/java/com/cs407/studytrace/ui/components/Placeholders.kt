@@ -44,19 +44,23 @@ fun PlaceholderScaffold(
         snackbarHost = snackbarHost,
         floatingActionButton = floatingActionButton,
         topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(
-                                R.string.back_placeholder
-                            ))
+            Column {
+                TopAppBar(
+                    title = { Text(title) },
+                    navigationIcon = {
+                        if (onBack != null) {
+                            IconButton(onClick = onBack) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(
+                                    R.string.back_placeholder
+                                ))
+                            }
                         }
-                    }
-                },
-                actions = actions,
-            )
+                    },
+                    actions = actions,
+                )
+                // Cyan to yellow accent under the bar (T-40)
+                AccentGradientLine()
+            }
         },
     ) { innerPadding ->
         Column(

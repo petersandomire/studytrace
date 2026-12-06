@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,6 +61,7 @@ import com.cs407.studytrace.data.local.CalenderData.CalendarItemType
 import com.cs407.studytrace.ui.components.EmptyState
 import com.cs407.studytrace.ui.components.ErrorMessage
 import com.cs407.studytrace.ui.components.LoadingIndicator
+import com.cs407.studytrace.ui.components.GradientProgressRing
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
 import com.cs407.studytrace.data.model.Course
 import com.cs407.studytrace.ui.screens.courses.courseLabel
@@ -194,12 +194,11 @@ private fun WeeklyProgressCard(state: DashboardState, courses: List<Course>, onO
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.semantics { contentDescription = ringDescription },
                 ) {
-                    CircularProgressIndicator(
-                        progress = { state.goalProgress },
+                    // Fills cyan to yellow as the week's goal is reached (T-40)
+                    GradientProgressRing(
+                        progress = state.goalProgress,
                         modifier = Modifier.size(96.dp),
                         strokeWidth = 10.dp,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        strokeCap = StrokeCap.Round,
                     )
                     Text(
                         stringResource(R.string.home_goal_percent, percent),
@@ -293,6 +292,8 @@ private fun CourseTimeBar(courseTime: CourseStudyTime, weekSeconds: Long, course
                 .weight(1f)
                 .height(8.dp),
             color = course?.displayColor() ?: MaterialTheme.colorScheme.outline,
+            // Plain gray track so only the course's own color stands out (T-40)
+            trackColor = MaterialTheme.colorScheme.outlineVariant,
             strokeCap = StrokeCap.Round,
         )
         Text(

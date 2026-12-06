@@ -58,6 +58,7 @@ import com.cs407.studytrace.R
 import com.cs407.studytrace.data.model.Course
 import com.cs407.studytrace.data.viewModel.RecapState
 import com.cs407.studytrace.data.viewModel.RecapViewModel
+import com.cs407.studytrace.ui.components.GradientProgressBar
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
 import com.cs407.studytrace.ui.screens.courses.CourseStatTile
 import com.cs407.studytrace.ui.screens.courses.courseLabel
@@ -209,6 +210,11 @@ private fun SummaryCard(recap: WeekRecap, goalHours: Int) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // How far along the weekly goal is, cyan to yellow (T-40)
+            GradientProgressBar(
+                progress = goalPercent / 100f,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
             if (changeText != null) {
                 Text(
                     changeText,
@@ -234,7 +240,7 @@ private fun ChartTitle(text: String) {
 @Composable
 private fun CourseBars(byCourse: List<CourseStudyTime>, totalSeconds: Long, courses: List<Course>) {
     val longest = byCourse.maxOfOrNull { it.seconds } ?: 0L
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val trackColor = MaterialTheme.colorScheme.outlineVariant
     val otherColor = MaterialTheme.colorScheme.outline
 
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {

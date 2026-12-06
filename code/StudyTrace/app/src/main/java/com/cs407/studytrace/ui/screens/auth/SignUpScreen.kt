@@ -1,5 +1,8 @@
 package com.cs407.studytrace.ui.screens.auth
 
+import androidx.compose.ui.graphics.Brush
+import com.cs407.studytrace.ui.theme.LocalAccentGradient
+import com.cs407.studytrace.ui.theme.OnAccentGradient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -298,13 +301,14 @@ internal fun LogoPlaceholder(size: Dp) {
     Box(
         modifier = Modifier
             .size(size)
-            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(size / 4)),
+            // Cyan to yellow tile (T-40)
+            .background(Brush.linearGradient(LocalAccentGradient.current), RoundedCornerShape(size / 4)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             Icons.Outlined.School,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = OnAccentGradient,
             modifier = Modifier.size(size * 0.55f),
         )
     }

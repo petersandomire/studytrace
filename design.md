@@ -155,3 +155,5 @@ Record significant choices so teammates and reviewers understand why the app is 
 | Deleting a course deletes its sessions | Keep them without a course | Home and Profile totals would otherwise count time for a course that no longer exists |
 | Session lists filtered by user as well as course | Filter by course only | Another account signed in on the same phone must never see these sessions |
 | Appearance saved on the phone | Save it per account in Firestore | The sign-in screens should match it too, and it is a preference for the device |
+| Fixed cyan and yellow color scheme, neutral backgrounds | Android dynamic color from the wallpaper | The app keeps its own look on every phone; color is kept to buttons, selected items and progress so screens stay calm |
+| Cyan to mint to yellow gradient for accents | Solid primary color | Ties the two brand colors together on the progress ring, goal bar, logo, avatar and the line under the top bar |
