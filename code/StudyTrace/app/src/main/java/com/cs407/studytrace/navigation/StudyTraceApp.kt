@@ -49,6 +49,10 @@ fun StudyTraceApp() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
+    val startDestination: Any = remember {
+        if (FirebaseAuth.getInstance().currentUser != null) MainGraph else AuthGraph
+    }
+
     // Only the four tabs show the bottom bar. Sign-in, sign-up, course detail
     // and session are full-screen.
     val showBottomBar = topLevelTabs.any { tab ->
@@ -83,8 +87,7 @@ fun StudyTraceApp() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            // TODO (auth milestone): start at MainGraph when a Firebase user is already signed in.
-            startDestination = AuthGraph,
+            startDestination = startDestination,
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),

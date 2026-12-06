@@ -7,6 +7,7 @@ import android.os.Build
 import com.cs407.studytrace.MainActivity
 import android.app.PendingIntent
 import androidx.core.app.NotificationCompat
+import com.cs407.studytrace.R
 
 
 /**
@@ -72,7 +73,7 @@ class CalendarNotificationHelper(private val context: Context) {
 
         // Build the notification that will appear on the screen
         val notificationBuilder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_studytrace)
             .setContentTitle("Assignment Deadline Upcoming!")
             .setContentText("$assignment for $course is due on $date at $time")
             .setPriority(NotificationCompat.PRIORITY_HIGH)

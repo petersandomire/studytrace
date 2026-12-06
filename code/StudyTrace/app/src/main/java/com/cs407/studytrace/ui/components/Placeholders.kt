@@ -50,10 +50,13 @@ fun PlaceholderScaffold(
                     navigationIcon = {
                         if (onBack != null) {
                             IconButton(onClick = onBack) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(
-                                    R.string.back_placeholder
-                                ))
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.back_placeholder),
+                                )
                             }
+                        } else {
+                            TopBarLogo()
                         }
                     },
                     actions = actions,

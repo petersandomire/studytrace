@@ -61,6 +61,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cs407.studytrace.data.repository.AuthError
 import com.cs407.studytrace.R
 import com.cs407.studytrace.data.viewModel.AuthViewModel
+import com.cs407.studytrace.ui.components.AppLogo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,18 +87,15 @@ fun SignInScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
+                // The big logo in the body is the screen's logo, so the bar only has the title
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        LogoPlaceholder(size = 24.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.signin_title),
-                            fontFamily = FontFamily.Serif,
-                            /* CITE: For the text composables in this screen, Gemini suggested adding
-                             * modifier headings to meet accessibility requirements. */
-                            modifier = Modifier.semantics { heading() }
-                        )
-                    }
+                    Text(
+                        stringResource(R.string.signin_title),
+                        fontFamily = FontFamily.Serif,
+                        /* CITE: For the text composables in this screen, Gemini suggested adding
+                         * modifier headings to meet accessibility requirements. */
+                        modifier = Modifier.semantics { heading() }
+                    )
                 },
             )
         },
@@ -114,7 +112,7 @@ fun SignInScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
 
-            LogoPlaceholder(size = 64.dp)
+            AppLogo(size = 64.dp)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
