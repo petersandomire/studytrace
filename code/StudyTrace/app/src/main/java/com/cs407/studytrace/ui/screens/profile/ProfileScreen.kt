@@ -51,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -75,6 +76,8 @@ import com.cs407.studytrace.Helpers.parseWeeklyGoal
 import com.cs407.studytrace.ui.components.PlaceholderScaffold
 import com.cs407.studytrace.ui.screens.session.SessionSectionLabel
 import com.cs407.studytrace.ui.screens.session.formatStudyTime
+import com.cs407.studytrace.ui.theme.LocalAccentGradient
+import com.cs407.studytrace.ui.theme.OnAccentGradient
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -281,12 +284,13 @@ private fun AccountCard(state: ProfileState, onEditName: () -> Unit) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(56.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    // Cyan to yellow circle (T-40)
+                    .background(Brush.linearGradient(LocalAccentGradient.current), CircleShape),
             ) {
                 Text(
                     initials(profile.displayName),
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = OnAccentGradient,
                 )
             }
             Column(

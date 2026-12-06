@@ -1,5 +1,6 @@
 package com.cs407.studytrace.ui.screens.calendar
 
+import com.cs407.studytrace.ui.components.AccentGradientLine
 import com.cs407.studytrace.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -97,28 +98,32 @@ fun CalendarScreen(viewModel: CalenderViewModel= viewModel()) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.calendar_title)) },
-                actions = {
-                    TextButton(onClick = viewModel::goToToday) { Text(stringResource(R.string.calendar_today)) }
-                    if (state.isSyncing) {
-                        CircularProgressIndicator(
-                            Modifier.padding(12.dp).size(24.dp),
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        IconButton(onClick = {
-                            if (state.feedConnected) viewModel.refresh() else showConnect = true
-                        }) {
-                            Icon(
-                                Icons.Outlined.Sync,
-                                contentDescription = stringResource(R.string.calendar_sync)
+            Column {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.calendar_title)) },
+                    actions = {
+                        TextButton(onClick = viewModel::goToToday) { Text(stringResource(R.string.calendar_today)) }
+                        if (state.isSyncing) {
+                            CircularProgressIndicator(
+                                Modifier.padding(12.dp).size(24.dp),
+                                strokeWidth = 2.dp
                             )
+                        } else {
+                            IconButton(onClick = {
+                                if (state.feedConnected) viewModel.refresh() else showConnect = true
+                            }) {
+                                Icon(
+                                    Icons.Outlined.Sync,
+                                    contentDescription = stringResource(R.string.calendar_sync)
+                                )
+                            }
                         }
-                    }
 
-                },
-            )
+                    },
+                )
+                // Cyan to yellow accent under the bar (T-40)
+                AccentGradientLine()
+            }
         }
     ){
         innerPadding->
