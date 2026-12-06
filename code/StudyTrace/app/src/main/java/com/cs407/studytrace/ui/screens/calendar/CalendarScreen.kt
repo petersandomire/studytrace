@@ -87,6 +87,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import java.time.format.TextStyle
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.semantics.heading
+import com.cs407.studytrace.ui.components.TopBarLogo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,6 +102,7 @@ fun CalendarScreen(viewModel: CalenderViewModel= viewModel()) {
             Column {
                 TopAppBar(
                     title = { Text(stringResource(R.string.calendar_title)) },
+                    navigationIcon = { TopBarLogo() },
                     actions = {
                         TextButton(onClick = viewModel::goToToday) { Text(stringResource(R.string.calendar_today)) }
                         if (state.isSyncing) {

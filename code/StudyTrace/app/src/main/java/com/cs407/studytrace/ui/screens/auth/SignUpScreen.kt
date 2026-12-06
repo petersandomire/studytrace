@@ -1,11 +1,6 @@
 package com.cs407.studytrace.ui.screens.auth
 
-import androidx.compose.ui.graphics.Brush
-import com.cs407.studytrace.ui.theme.LocalAccentGradient
-import com.cs407.studytrace.ui.theme.OnAccentGradient
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
@@ -65,12 +59,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cs407.studytrace.data.repository.AuthError
 import com.cs407.studytrace.R
 import com.cs407.studytrace.data.viewModel.AuthViewModel
+import com.cs407.studytrace.ui.components.AppLogo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,13 +89,9 @@ fun SignUpScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        LogoPlaceholder(size = 24.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.signup_title), fontFamily = FontFamily.Serif)
-                    }
-                },
+                // Empty: the big logo and the "create account" heading in the body already
+                // say what this screen is, so the bar only holds the back arrow
+                title = {},
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(
@@ -123,8 +113,7 @@ fun SignUpScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // logo placeholder
-            LogoPlaceholder(size = 64.dp)
+            AppLogo(size = 64.dp)
             Text(
                 stringResource(R.string.signup_title),
                 style = MaterialTheme.typography.headlineMedium,
@@ -294,22 +283,5 @@ internal fun FieldLabel(text: String, hint: String? = null) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
-}
-@Composable
-internal fun LogoPlaceholder(size: Dp) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            // Cyan to yellow tile (T-40)
-            .background(Brush.linearGradient(LocalAccentGradient.current), RoundedCornerShape(size / 4)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            Icons.Outlined.School,
-            contentDescription = null,
-            tint = OnAccentGradient,
-            modifier = Modifier.size(size * 0.55f),
-        )
     }
 }
