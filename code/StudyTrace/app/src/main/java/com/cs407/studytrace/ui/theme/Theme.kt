@@ -9,7 +9,10 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
@@ -33,6 +36,10 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+/**
+ * The app's colors and type. darkTheme comes from the Appearance setting on the Profile tab (T-39),
+ * which can follow the phone or force light or dark.
+ */
 @Composable
 fun StudyTraceTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -48,6 +55,18 @@ fun StudyTraceTheme(
 
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
+    }
+
+    // Light status and navigation bar icons on dark screens, dark icons on light screens
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
+        }
     }
 
     MaterialTheme(

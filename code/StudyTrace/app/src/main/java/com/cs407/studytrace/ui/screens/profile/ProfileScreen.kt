@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.AlertDialog
@@ -34,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -50,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -63,6 +68,7 @@ import com.cs407.studytrace.R
 import com.cs407.studytrace.data.viewModel.ProfileMessage
 import com.cs407.studytrace.data.viewModel.ProfileState
 import com.cs407.studytrace.data.viewModel.ProfileViewModel
+import com.cs407.studytrace.Helpers.ThemeMode
 import com.cs407.studytrace.Helpers.cleanDisplayName
 import com.cs407.studytrace.Helpers.initials
 import com.cs407.studytrace.Helpers.parseWeeklyGoal
@@ -76,9 +82,16 @@ import java.time.format.DateTimeFormatter
 // Quick picks shown in the weekly goal dialog
 private val goalPresetHours = listOf(5, 10, 15, 20)
 
+// The label shown for each Appearance option
+private fun themeModeLabel(mode: ThemeMode): Int = when (mode) {
+    ThemeMode.System -> R.string.theme_mode_system
+    ThemeMode.Light -> R.string.theme_mode_light
+    ThemeMode.Dark -> R.string.theme_mode_dark
+}
+
 /**
  * Profile tab (#21): account details with an editable name, study totals,
- * the weekly study goal used by the Home dashboard, Canvas status, and sign out.
+ * the weekly study goal used by the Home dashboard, the Appearance setting (T-39), Canvas status, and sign out.
  */
 @Composable
 fun ProfileScreen(
@@ -90,11 +103,13 @@ fun ProfileScreen(
     // Profile data and one-time messages from ProfileViewModel
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     // Which dialog is open
     var showNameDialog by rememberSaveable { mutableStateOf(false) }
     var showGoalDialog by rememberSaveable { mutableStateOf(false) }
+    var showAppearanceDialog by rememberSaveable { mutableStateOf(false) }
 
     // Refresh the name and goal whenever the tab opens
     LifecycleStartEffect(Unit) {
@@ -164,7 +179,7 @@ fun ProfileScreen(
         }
 
         SessionSectionLabel(stringResource(R.string.profile_settings))
-        // Settings: weekly goal and Canvas status
+        // Settings: weekly goal, appearance and Canvas status
         OutlinedCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
                 modifier = Modifier.clickable { showGoalDialog = true },
@@ -174,6 +189,16 @@ fun ProfileScreen(
                 },
                 leadingContent = { Icon(Icons.Outlined.Flag, contentDescription = null) },
                 trailingContent = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+            HorizontalDivider()
+            // Light, dark, or follow the phone (T-39)
+            ListItem(
+                modifier = Modifier.clickable { showAppearanceDialog = true },
+                headlineContent = { Text(stringResource(R.string.profile_appearance)) },
+                supportingContent = { Text(stringResource(themeModeLabel(themeMode))) },
+                leadingContent = { Icon(Icons.Outlined.DarkMode, contentDescription = null) },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             )
             HorizontalDivider()
@@ -227,6 +252,17 @@ fun ProfileScreen(
                 showGoalDialog = false
             },
             onDismiss = { showGoalDialog = false },
+        )
+    }
+
+    if (showAppearanceDialog) {
+        AppearanceDialog(
+            currentMode = themeMode,
+            onSelect = { mode ->
+                viewModel.updateThemeMode(mode)
+                showAppearanceDialog = false
+            },
+            onDismiss = { showAppearanceDialog = false },
         )
     }
 }
@@ -403,6 +439,44 @@ private fun WeeklyGoalDialog(currentHours: Int, onSave: (String) -> Unit, onDism
             }
         },
         dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.profile_cancel)) }
+        },
+    )
+}
+
+/** Lets the user pick System default, Light or Dark. Picking one applies it right away. */
+@Composable
+private fun AppearanceDialog(currentMode: ThemeMode, onSelect: (ThemeMode) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_appearance_dialog_title)) },
+        text = {
+            // selectableGroup lets TalkBack read these as one set of radio buttons
+            Column(modifier = Modifier.selectableGroup()) {
+                ThemeMode.entries.forEach { mode ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .selectable(
+                                selected = mode == currentMode,
+                                onClick = { onSelect(mode) },
+                                role = Role.RadioButton,
+                            ),
+                    ) {
+                        // The whole row handles the tap, so the button itself has no onClick
+                        RadioButton(selected = mode == currentMode, onClick = null)
+                        Text(
+                            stringResource(themeModeLabel(mode)),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(start = 16.dp),
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.profile_cancel)) }
         },
     )

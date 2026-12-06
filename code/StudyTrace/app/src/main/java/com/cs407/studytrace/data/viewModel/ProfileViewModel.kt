@@ -3,12 +3,14 @@ package com.cs407.studytrace.data.viewModel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.cs407.studytrace.Helpers.ThemeMode
 import com.cs407.studytrace.Helpers.cleanDisplayName
 import com.cs407.studytrace.data.local.AppDatabase
 import com.cs407.studytrace.Helpers.parseWeeklyGoal
 import com.cs407.studytrace.data.repository.CalenderRepository
 import com.cs407.studytrace.data.repository.ProfileRepository
 import com.cs407.studytrace.data.repository.SessionRepository
+import com.cs407.studytrace.data.repository.ThemeRepository
 import com.cs407.studytrace.data.repository.UserProfile
 import com.cs407.studytrace.Helpers.sessionsInWeek
 import com.cs407.studytrace.Helpers.startOfWeek
@@ -42,7 +44,7 @@ data class ProfileState(
     val isSavingName: Boolean = false,
 )
 
-/** State for the Profile tab (#21): account details, study totals, and the weekly goal. */
+/** State for the Profile tab (#21): account details, study totals, the weekly goal, and the Appearance setting. */
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
     private val userId = FirebaseAuth.getInstance().currentUser?.uid.orEmpty()
     private val zone = ZoneId.systemDefault()
@@ -51,6 +53,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         SessionRepository(AppDatabase.getDatabase(application).sessionDao(), application)
     private val calendarRepository = CalenderRepository.create(application)
     private val profileRepository = ProfileRepository.create(application)
+    private val themeRepository = ThemeRepository.create(application)
 
     // Updated by refresh() so "this week" and the streak are worked out again when the tab reopens
     private val now = MutableStateFlow(System.currentTimeMillis())
@@ -82,6 +85,15 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 isSavingName = isSavingName,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileState())
+    }
+
+    /** The Appearance setting (T-39). It belongs to the phone, so it is shown even when signed out. */
+    val themeMode: StateFlow<ThemeMode> = themeRepository.observeThemeMode()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), themeRepository.currentThemeMode())
+
+    /** Saves the new Appearance setting; the whole app switches right away. */
+    fun updateThemeMode(mode: ThemeMode) {
+        themeRepository.setThemeMode(mode)
     }
 
     /** Called whenever the Profile tab comes into view. */
