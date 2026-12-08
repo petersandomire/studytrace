@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -183,7 +184,14 @@ fun ProfileScreen(
 
         SessionSectionLabel(stringResource(R.string.profile_settings))
         // Settings: weekly goal, appearance and Canvas status
-        OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        OutlinedCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+                 * outlined cards in this screen. */
+                // Allow Talkback to be enabled for users
+                .semantics(mergeDescendants = true) { }
+        ) {
             ListItem(
                 modifier = Modifier.clickable { showGoalDialog = true },
                 headlineContent = { Text(stringResource(R.string.profile_weekly_goal)) },
@@ -274,7 +282,13 @@ fun ProfileScreen(
 @Composable
 private fun AccountCard(state: ProfileState, onEditName: () -> Unit) {
     val profile = state.profile
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    OutlinedCard(modifier = Modifier
+        .fillMaxWidth()
+        /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+         * outlined cards in this screen. */
+        // Allow Talkback to be enabled for users
+        .semantics(mergeDescendants = true) { }
+    ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -340,7 +354,10 @@ private fun AccountCard(state: ProfileState, onEditName: () -> Unit) {
 /** A small labeled number, e.g. "This week" / "3h 20m". */
 @Composable
 private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
-    OutlinedCard(modifier = modifier) {
+    /* CITE: Gemini provided the mergeDescendants = true parameter to the semantics call for all
+     * outlined cards in this screen. */
+    // Allow Talkback to be enabled for users
+    OutlinedCard(modifier = modifier.semantics(mergeDescendants = true) { }) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
