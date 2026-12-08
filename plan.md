@@ -78,9 +78,9 @@ Move tasks here when they are merged. Record AI assistance for each task as requ
 | [T-30] | Fix timer notifications                | 11/19     | !38           | Gemini used for debugging and implementation suggestions for timer                      |
 | [T-31] | Canvas sync worker                     | 11/19     | !34           | Claude used to plan the sync design      |
 | [T-32] | Recap charts of hours by course        | 12/02     | !53           | Claude used for minor debugging, implementation suggestions, and documentation (MR descriptions, code comments) |
-| [T-33] | Optimized recap queries                | 12/02     | !55           | [owner to fill in]                       |
-| [T-34] | Accessibility requirements             | 12/02     | !55           | [owner to fill in]                       |
-| [T-35] | Error, empty and loading states        | 12/02     | !56           | [owner to fill in]                       |
+| [T-33] | Optimized recap queries                | 12/02     | !55           | Gemini used for debugging and implementation                      |
+| [T-34] | Accessibility requirements             | 12/02     | !55           | Gemini used for debugging and implementation                       |
+| [T-35] | Error, empty and loading states        | 12/02     | !56           | Gemini used for debugging and implementation                       |
 | [T-38] | Course Hub finished (includes T-25)    | 12/02     | !53           | Claude used for minor debugging, implementation suggestions, and documentation (MR descriptions, code comments) |
 | [T-39] | Implement dark mode                    | 12/05     | !58           | None                                     |
 | [T-40] | Cyan and yellow color scheme           | 12/05     | !59           | None                                     |
