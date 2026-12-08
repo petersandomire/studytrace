@@ -23,8 +23,7 @@ Keep this list short. Each team member should have no more than [one or two] act
 
 | ID   | Task                                                    | Implements | Owner    | Issue / Branch |
 |------|---------------------------------------------------------|------------|----------|----------------|
-| T-20 | Complete TESTING.md (no rows yet for AC-02 or AC-04)    | DOC-02     | Everyone | #20            |
-| T-37 | Update all .md files                                    | DOC-01     | Nick     | #37            |
+| None | None, all done!   | None all done!     | Everyone | None           |
 
 ## Next
 
